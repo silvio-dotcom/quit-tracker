@@ -4,11 +4,12 @@ export function renderReasonsEditor(state) {
   const host = $('#reasons-editor');
   if (!host) return;
   const reasons = state.reasons || [];
+  const PLACEHOLDERS = ['For my kids', 'Save money', 'Breathe better', 'Feel stronger', 'For my future'];
   const rows = [];
   for (let i = 0; i < MAX_REASONS; i += 1) {
     const val = reasons[i]?.text || '';
     rows.push(
-      `<label class="reason-row">Reason ${i + 1}<input type="text" class="reason-input" data-idx="${i}" maxlength="160" placeholder="Optional" value="${escapeAttr(val)}" /></label>`
+      `<label class="reason-row">Reason ${i + 1}<input type="text" class="reason-input pixel-text-input" data-idx="${i}" maxlength="160" placeholder="${escapeAttr(PLACEHOLDERS[i] || 'Optional')}" value="${escapeAttr(val)}" /></label>`
     );
   }
   host.innerHTML = rows.join('');

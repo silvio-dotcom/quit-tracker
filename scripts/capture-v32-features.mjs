@@ -42,7 +42,10 @@ const seed = {
     { id: '1', text: 'Breathe easier' },
     { id: '2', text: 'Save money for trips' },
   ],
-  cravings: [],
+  cravings: [
+    { id: 'c1', at: new Date(Date.now() - 86400000).toISOString(), intensity: 4, trigger: 'Stress', beaten: true },
+    { id: 'c2', at: new Date(Date.now() - 3600000).toISOString(), intensity: 3, trigger: 'Coffee', beaten: true },
+  ],
   slips: [],
   seenAchievements: ['first-day', 'three-days', 'one-week'],
   seenRanks: ['rookie', 'fighter', 'survivor'],
@@ -53,6 +56,8 @@ const seed = {
   seenMilestoneCelebrations: ['chip:chip-24h', 'chip:chip-1w'],
   milestoneAlertsEnabled: false,
   weeklyBackupReminder: true,
+  lastBackupAt: null,
+  lastBackupReminderAt: null,
 };
 
 const browser = await chromium.launch();
@@ -82,15 +87,22 @@ await page.evaluate(async () => {
   const m = await import(new URL('js/sos-flow.js', window.location.href).href);
   m.sosJumpToStep('breathing');
 });
-await page.waitForTimeout(200);
+await page.waitForTimeout(350);
 await page.screenshot({ path: path.join(out, 'v32-sos-breathing.png'), fullPage: false });
 
 await page.evaluate(async () => {
   const m = await import(new URL('js/sos-flow.js', window.location.href).href);
   m.sosJumpToStep('game');
 });
-await page.waitForTimeout(200);
+await page.waitForTimeout(450);
 await page.screenshot({ path: path.join(out, 'v32-sos-game.png'), fullPage: false });
+
+await page.evaluate(async () => {
+  const m = await import(new URL('js/sos-flow.js', window.location.href).href);
+  m.sosJumpToStep('reasons');
+});
+await page.waitForTimeout(200);
+await page.screenshot({ path: path.join(out, 'v32-sos-reasons.png'), fullPage: false });
 
 await page.evaluate(async () => {
   const m = await import(new URL('js/sos-flow.js', window.location.href).href);

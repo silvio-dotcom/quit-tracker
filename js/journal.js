@@ -121,6 +121,19 @@ export function setReasons(state, reasons) {
   state.reasons = normalizeReasons(reasons);
 }
 
+/** Short value for "Since last slip: 12 days" (no repeated phrase). */
+export function formatStreakSinceSlipShort(state, now = Date.now()) {
+  const slips = state.slips?.length || 0;
+  if (!slips) return 'No slips yet';
+  const days = streakDaysSinceSlip(state, now);
+  if (days >= 1) return `${days} day${days === 1 ? '' : 's'}`;
+  const ms = msSinceStreakAnchor(state, now);
+  const hours = Math.floor(ms / (60 * 60 * 1000));
+  if (hours >= 1) return `${hours} hour${hours === 1 ? '' : 's'}`;
+  const mins = Math.floor(ms / (60 * 1000));
+  return `${mins} min`;
+}
+
 export function formatStreakSinceSlipLine(state, now = Date.now()) {
   const days = streakDaysSinceSlip(state, now);
   if (days >= 1) return `${days} day${days === 1 ? '' : 's'} since last slip`;

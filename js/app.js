@@ -1,10 +1,16 @@
 import { CURRENCIES } from './constants.js';
 import { loadState, saveState, uid } from './storage.js';
-import { exportBackup, importBackupFile, touchBackupExported, maybeWeeklyBackupReminder } from './backup.js';
+import {
+  exportBackup,
+  importBackupFile,
+  touchBackupExported,
+  shouldShowWeeklyBackupReminder,
+  markWeeklyBackupReminderShown,
+} from './backup.js';
 import { bindSosFlow, handleSosDeepLink } from './sos-flow.js';
 import { bindSlipUi } from './slip-ui.js';
 import { bindReasonsUi, renderReasonsEditor } from './reasons-ui.js';
-import { formatStreakSinceSlipLine } from './journal.js';
+import { formatStreakSinceSlipLine, formatStreakSinceSlipShort } from './journal.js';
 import {
   msSinceQuit,
   cigarettesAvoided,
@@ -349,7 +355,12 @@ function renderMore() {
     .map(([k, v]) => `<option value="${k}" ${p.currency === k ? 'selected' : ''}>${k}</option>`)
     .join('');
   setText('#stats-total-streak', formatStreakDisplay(state));
-  setText('#stats-current', formatStreakSinceSlipLine(state));
+  setText('#stats-current', formatStreakSinceSlipShort(state));
+  const banner = $('#backup-reminder-banner');
+  if (banner) {
+    if (shouldShowWeeklyBackupReminder(state)) banner.classList.remove('hidden');
+    else banner.classList.add('hidden');
+  }
   renderReasonsEditor(state);
   const weekly = $('#toggle-weekly-backup');
   if (weekly) weekly.checked = Boolean(state.weeklyBackupReminder);
@@ -585,7 +596,11 @@ export function initApp() {
   syncWidgetSnapshot(state, now).catch(() => {});
   startTicker();
   showView('home');
-  maybeWeeklyBackupReminder(state, toast);
+  $('#backup-reminder-dismiss')?.addEventListener('click', () => {
+    markWeeklyBackupReminderShown(state);
+    persist();
+    $('#backup-reminder-banner')?.classList.add('hidden');
+  });
   window.__QT_APP_READY__ = true;
   window.handleSosDeepLink = handleSosDeepLink;
 }

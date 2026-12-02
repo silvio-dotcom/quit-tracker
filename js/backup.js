@@ -78,13 +78,16 @@ export function touchBackupExported(state) {
   state.lastBackupAt = new Date().toISOString();
 }
 
-export function maybeWeeklyBackupReminder(state, toast) {
-  if (!state.weeklyBackupReminder) return;
+export function shouldShowWeeklyBackupReminder(state) {
+  if (!state.weeklyBackupReminder) return false;
   const last = state.lastBackupReminderAt ? new Date(state.lastBackupReminderAt).getTime() : 0;
   const lastExport = state.lastBackupAt ? new Date(state.lastBackupAt).getTime() : 0;
   const now = Date.now();
-  if (now - last < WEEK_MS) return;
-  if (lastExport && now - lastExport < WEEK_MS) return;
+  if (now - last < WEEK_MS) return false;
+  if (lastExport && now - lastExport < WEEK_MS) return false;
+  return true;
+}
+
+export function markWeeklyBackupReminderShown(state) {
   state.lastBackupReminderAt = new Date().toISOString();
-  toast('Weekly backup reminder — export your data under More → Backup.');
 }

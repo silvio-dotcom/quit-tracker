@@ -1,18 +1,26 @@
 import { CRAVING_TRIGGERS, addCravingLog, cravingsBeatenCount } from './journal.js';
 import { syncAchievementUnlocks } from './achievements.js';
+import { BASE_SMOKE_FREE_CHIPS } from './constants.js';
+import { renderPixelCoin } from './chip-art.js';
 
 const BREATH_PHASES = [
-  { key: 'in', label: 'Breathe in', sec: 4 },
-  { key: 'hold', label: 'Hold', sec: 4 },
-  { key: 'out', label: 'Breathe out', sec: 4 },
-  { key: 'hold2', label: 'Hold', sec: 4 },
+  { key: 'in', label: 'BREATHE IN', sec: 4 },
+  { key: 'hold', label: 'HOLD', sec: 4 },
+  { key: 'out', label: 'BREATHE OUT', sec: 4 },
+  { key: 'hold2', label: 'HOLD', sec: 4 },
 ];
 const BREATH_CYCLES = 3;
 const GAME_SEC = 60;
 
 let ctx = null;
 let timers = [];
-let raf = null;
+let gameLoop = null;
+let gameTeardown = null;
+let breathOnDone = null;
+let gameOnDone = null;
+
+const COIN_TIER = BASE_SMOKE_FREE_CHIPS[2] || BASE_SMOKE_FREE_CHIPS[0];
+const COIN_HTML = renderPixelCoin(COIN_TIER, { size: 36, mode: 'earned', idleSpin: false });
 
 function $(sel, root = document) {
   return root.querySelector(sel);
@@ -21,8 +29,25 @@ function $(sel, root = document) {
 function clearTimers() {
   timers.forEach((t) => clearTimeout(t));
   timers = [];
-  if (raf) cancelAnimationFrame(raf);
-  raf = null;
+  if (gameLoop) cancelAnimationFrame(gameLoop);
+  gameLoop = null;
+  gameTeardown?.();
+  gameTeardown = null;
+}
+
+function updateStepper(step) {
+  const map = { intro: null, breathing: 'breathe', game: 'game', reasons: 'game', checkin: 'checkin' };
+  const active = map[step];
+  document.querySelectorAll('.sos-stepper-item').forEach((el) => {
+    el.classList.toggle('active', active && el.dataset.stepper === active);
+    el.classList.toggle('done', active && el.dataset.stepper === 'breathe' && step !== 'breathing' && step !== 'intro');
+  });
+  if (step === 'checkin') {
+    document.querySelector('[data-stepper="breathe"]')?.classList.add('done');
+    document.querySelector('[data-stepper="game"]')?.classList.add('done');
+  }
+  const skip = $('#sos-skip');
+  if (skip) skip.style.visibility = step === 'intro' || step === 'checkin' ? 'hidden' : 'visible';
 }
 
 function showOverlay() {
@@ -46,21 +71,8 @@ function hideOverlay() {
 
 function setStep(name) {
   $('#sos-overlay')?.setAttribute('data-step', name);
+  updateStepper(name);
   if (typeof window.__QT_SOS_STEP__ === 'function') window.__QT_SOS_STEP__(name);
-}
-
-function renderReasons(state) {
-  const host = $('#sos-reasons-list');
-  if (!host) return;
-  const reasons = (state.reasons || []).filter((r) => r.text?.trim());
-  if (!reasons.length) {
-    host.innerHTML =
-      '<p class="muted small">Add your reasons under More → My reasons. They will show up here.</p>';
-    return;
-  }
-  host.innerHTML = reasons
-    .map((r) => `<div class="sos-reason-card"><span class="pixel-label">${escapeHtml(r.text)}</span></div>`)
-    .join('');
 }
 
 function escapeHtml(s) {
@@ -71,10 +83,55 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+function renderReasonsInto(host, state, { compact = false } = {}) {
+  if (!host) return;
+  const reasons = (state.reasons || []).filter((r) => r.text?.trim());
+  if (!reasons.length) {
+    host.innerHTML = compact
+      ? '<p class="sos-reasons-empty">No reasons yet — add them under <b>More → My reasons</b>.</p>'
+      : '<p class="sos-reasons-empty">Add your reasons under More → My reasons. They will show up here.</p>';
+    return;
+  }
+  host.innerHTML = reasons
+    .map((r) => `<div class="sos-reason-card"><span class="sos-reason-text">${escapeHtml(r.text)}</span></div>`)
+    .join('');
+}
+
+function renderReasons(state) {
+  renderReasonsInto($('#sos-reasons-list'), state);
+  renderReasonsInto($('#sos-reasons-snippet'), state, { compact: true });
+}
+
+function setBreathVisual(phaseKey, secLeft, phaseSec) {
+  const square = $('#sos-breath-square');
+  const dot = $('#sos-breath-dot');
+  if (square) {
+    square.className = `sos-breath-square phase-${phaseKey}`;
+  }
+  if (dot && square) {
+    const t = 1 - Math.max(0, secLeft) / phaseSec;
+    const edge = phaseKey === 'in' ? 0 : phaseKey === 'hold' ? 1 : phaseKey === 'out' ? 2 : 3;
+    const frac = edge + t;
+    const side = Math.floor(frac) % 4;
+    const along = frac - Math.floor(frac);
+    const positions = [
+      { left: `${8 + along * 84}%`, top: '6%' },
+      { left: '92%', top: `${6 + along * 84}%` },
+      { left: `${92 - along * 84}%`, top: '94%' },
+      { left: '8%', top: `${94 - along * 84}%` },
+    ];
+    const p = positions[side] || positions[0];
+    dot.style.left = p.left;
+    dot.style.top = p.top;
+  }
+}
+
 function runBreathing(onDone) {
+  breathOnDone = onDone;
   setStep('breathing');
-  const box = $('#sos-breath-box');
-  const label = $('#sos-breath-label');
+  renderReasons(ctx.getState());
+  const phaseEl = $('#sos-breath-phase');
+  const cycleEl = $('#sos-breath-cycle');
   const clock = $('#sos-breath-clock');
   let cycle = 0;
   let phaseIdx = 0;
@@ -82,12 +139,10 @@ function runBreathing(onDone) {
 
   const tick = () => {
     const phase = BREATH_PHASES[phaseIdx];
-    if (label) label.textContent = phase.label;
+    if (phaseEl) phaseEl.textContent = phase.label;
+    if (cycleEl) cycleEl.textContent = `${cycle + 1}/${BREATH_CYCLES}`;
     if (clock) clock.textContent = `${left}s`;
-    if (box) {
-      box.className = `sos-breath-box phase-${phase.key}`;
-      box.setAttribute('data-phase', phase.key);
-    }
+    setBreathVisual(phase.key, left, phase.sec);
     left -= 1;
     if (left < 0) {
       phaseIdx += 1;
@@ -107,60 +162,161 @@ function runBreathing(onDone) {
   tick();
 }
 
-function runCoinGame(onDone) {
+function runCoinGame(onDone, { demo = false } = {}) {
+  gameOnDone = onDone;
   setStep('game');
   const arena = $('#sos-game-arena');
+  const paddle = $('#sos-paddle');
   const scoreEl = $('#sos-game-score');
   const timeEl = $('#sos-game-time');
-  if (!arena) {
+  if (!arena || !paddle) {
     onDone();
     return;
   }
+
+  const coins = [];
   let score = 0;
-  let left = GAME_SEC;
+  let left = demo ? 45 : GAME_SEC;
+  let paddleX = arena.clientWidth / 2 - 28;
   if (scoreEl) scoreEl.textContent = '0';
   if (timeEl) timeEl.textContent = String(left);
 
-  const spawn = () => {
-    const coin = document.createElement('button');
-    coin.type = 'button';
-    coin.className = 'sos-coin';
-    coin.setAttribute('aria-label', 'Catch coin');
-    coin.textContent = '🪙';
-    const pad = 12;
-    const w = arena.clientWidth - pad * 2 - 40;
-    const h = arena.clientHeight - pad * 2 - 40;
-    coin.style.left = `${pad + Math.random() * Math.max(20, w)}px`;
-    coin.style.top = `${pad + Math.random() * Math.max(20, h)}px`;
-    coin.addEventListener('click', () => {
-      score += 1;
-      if (scoreEl) scoreEl.textContent = String(score);
-      coin.remove();
-    });
-    arena.appendChild(coin);
-    const t = setTimeout(() => coin.remove(), 1400);
-    timers.push(t);
+  const setPaddle = (x) => {
+    const w = arena.clientWidth;
+    paddleX = Math.max(12, Math.min(w - 56, x));
+    paddle.style.left = `${paddleX}px`;
   };
 
-  const spawnLoop = setInterval(spawn, 450);
-  timers.push(spawnLoop);
-  spawn();
+  const onPointer = (e) => {
+    const rect = arena.getBoundingClientRect();
+    const clientX = e.touches?.[0]?.clientX ?? e.clientX;
+    setPaddle(clientX - rect.left - 24);
+  };
+  arena.addEventListener('pointermove', onPointer);
+  arena.addEventListener('touchmove', onPointer, { passive: true });
+  arena.addEventListener('click', (e) => {
+    const rect = arena.getBoundingClientRect();
+    setPaddle(e.clientX - rect.left - 24);
+  });
 
-  const countdown = setInterval(() => {
-    left -= 1;
-    if (timeEl) timeEl.textContent = String(Math.max(0, left));
-    if (left <= 0) {
-      clearInterval(spawnLoop);
-      clearInterval(countdown);
-      arena.querySelectorAll('.sos-coin').forEach((n) => n.remove());
-      onDone();
+  const spawnCoin = (y = -40, x) => {
+    const el = document.createElement('span');
+    el.className = 'sos-falling-coin';
+    el.innerHTML = COIN_HTML;
+    const w = arena.clientWidth;
+    const posX = x ?? 24 + Math.random() * Math.max(40, w - 60);
+    el.style.left = `${posX}px`;
+    el.style.top = `${y}px`;
+    arena.insertBefore(el, paddle);
+    coins.push({ el, x: posX, y, vy: 2.2 + Math.random() * 1.2 });
+  };
+
+  const spawnInterval = setInterval(() => spawnCoin(), demo ? 900 : 550);
+  if (!demo) timers.push(spawnInterval);
+
+  if (demo) {
+    spawnCoin(60, 40);
+    spawnCoin(120, 120);
+    spawnCoin(180, 200);
+    spawnCoin(90, 280);
+    spawnCoin(140, 160);
+    setPaddle(140);
+  }
+
+  let last = performance.now();
+  let secAcc = 0;
+
+  const loop = (now) => {
+    const dt = Math.min(32, now - last);
+    last = now;
+    const floorY = arena.clientHeight - 52;
+    const paddleTop = floorY - 8;
+
+    for (let i = coins.length - 1; i >= 0; i -= 1) {
+      const c = coins[i];
+      c.y += c.vy * (dt / 16);
+      c.el.style.top = `${c.y}px`;
+      const caught =
+        c.y + 32 >= paddleTop &&
+        c.y < paddleTop + 20 &&
+        c.x + 16 >= paddleX &&
+        c.x <= paddleX + 48;
+      if (caught) {
+        score += 1;
+        if (scoreEl) scoreEl.textContent = String(score);
+        c.el.remove();
+        coins.splice(i, 1);
+      } else if (c.y > arena.clientHeight) {
+        c.el.remove();
+        coins.splice(i, 1);
+      }
     }
-  }, 1000);
-  timers.push(countdown);
+
+    if (!demo) {
+      secAcc += dt;
+      if (secAcc >= 1000) {
+        secAcc = 0;
+        left -= 1;
+        if (timeEl) timeEl.textContent = String(Math.max(0, left));
+        if (left <= 0) {
+          clearInterval(spawnInterval);
+          arena.removeEventListener('pointermove', onPointer);
+          arena.removeEventListener('touchmove', onPointer);
+          coins.forEach((c) => c.el.remove());
+          onDone();
+          return;
+        }
+      }
+    }
+
+    gameLoop = requestAnimationFrame(loop);
+  };
+  gameLoop = requestAnimationFrame(loop);
+
+  gameTeardown = () => {
+    clearInterval(spawnInterval);
+    arena.removeEventListener('pointermove', onPointer);
+    arena.removeEventListener('touchmove', onPointer);
+    coins.forEach((c) => c.el.remove());
+    coins.length = 0;
+  };
+}
+
+function bindStrengthPick() {
+  const host = $('#sos-strength-pick');
+  if (!host || host.dataset.bound) return;
+  host.dataset.bound = '1';
+  host.innerHTML = [1, 2, 3, 4, 5]
+    .map(
+      (n) =>
+        `<button type="button" class="sos-strength-block${n === 3 ? ' active' : ''}" data-strength="${n}">${n}</button>`
+    )
+    .join('');
+  host.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-strength]');
+    if (!btn) return;
+    host.querySelectorAll('.sos-strength-block').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    host.dataset.value = btn.dataset.strength;
+  });
+}
+
+function bindBeatenPick() {
+  const host = $('#sos-beaten-pick');
+  if (!host || host.dataset.bound) return;
+  host.dataset.bound = '1';
+  host.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-beaten]');
+    if (!btn) return;
+    host.querySelectorAll('.sos-pixel-choice').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    host.dataset.value = btn.dataset.beaten;
+  });
 }
 
 function renderCheckin() {
-  setStep('checkin');
+  bindStrengthPick();
+  bindBeatenPick();
   const trigHost = $('#sos-triggers');
   if (trigHost && !trigHost.dataset.bound) {
     trigHost.dataset.bound = '1';
@@ -178,27 +334,15 @@ function renderCheckin() {
     trigHost.querySelector('[data-trigger="Stress"]')?.classList.add('active');
     trigHost.dataset.value = 'Stress';
   }
-  const intensity = $('#sos-intensity');
-  if (intensity && !intensity.dataset.bound) {
-    intensity.dataset.bound = '1';
-    intensity.addEventListener('input', () => {
-      $('#sos-intensity-val').textContent = intensity.value;
-    });
-  }
 }
 
 function finishCheckin() {
   const state = ctx.getState();
-  const intensity = Number($('#sos-intensity')?.value || 3);
+  const intensity = Number($('#sos-strength-pick')?.dataset.value || 3);
   const trigger = $('#sos-triggers')?.dataset.value || 'Other';
-  const beatenVal = document.querySelector('input[name="sos-beaten"]:checked')?.value;
-  const beatenFinal = beatenVal === 'yes';
+  const beatenFinal = $('#sos-beaten-pick')?.dataset.value === 'yes';
 
-  addCravingLog(
-    state,
-    { intensity, trigger, beaten: beatenFinal },
-    ctx.uid
-  );
+  addCravingLog(state, { intensity, trigger, beaten: beatenFinal }, ctx.uid);
   syncAchievementUnlocks(state, Date.now());
   ctx.persist();
 
@@ -215,6 +359,19 @@ function finishCheckin() {
 function goReasonsThenCheckin() {
   setStep('reasons');
   renderReasons(ctx.getState());
+}
+
+function skipCurrentStep() {
+  const step = $('#sos-overlay')?.getAttribute('data-step');
+  clearTimers();
+  if (step === 'breathing') {
+    breathOnDone?.();
+  } else if (step === 'game') {
+    gameTeardown?.();
+    gameOnDone?.();
+  } else if (step === 'reasons') {
+    onReasonsContinue();
+  }
 }
 
 export function openSosFlow() {
@@ -240,8 +397,23 @@ function onReasonsContinue() {
 /** Debug: jump to a step (screenshots / tests). */
 export function sosJumpToStep(step) {
   showOverlay();
+  renderCheckin();
+  if (step === 'breathing') {
+    setStep('breathing');
+    renderReasons(ctx?.getState() || { reasons: [{ text: 'Breathe easier' }] });
+    $('#sos-breath-phase').textContent = 'HOLD';
+    $('#sos-breath-cycle').textContent = '2/3';
+    $('#sos-breath-clock').textContent = '2s';
+    setBreathVisual('hold', 2, 4);
+    updateStepper('breathing');
+    return;
+  }
+  if (step === 'game') {
+    runCoinGame(() => {}, { demo: true });
+    return;
+  }
   setStep(step);
-  if (step === 'reasons') renderReasons(ctx?.getState() || { reasons: [] });
+  if (step === 'reasons') renderReasons(ctx?.getState() || { reasons: [{ text: 'For my kids' }] });
   if (step === 'checkin') renderCheckin();
 }
 
@@ -252,6 +424,7 @@ export function bindSosFlow(options) {
   $('#sos-checkin-save')?.addEventListener('click', () => finishCheckin());
   $('#sos-intro-continue')?.addEventListener('click', onIntroContinue);
   $('#sos-reasons-continue')?.addEventListener('click', onReasonsContinue);
+  $('#sos-skip')?.addEventListener('click', () => skipCurrentStep());
 }
 
 export function handleSosDeepLink() {

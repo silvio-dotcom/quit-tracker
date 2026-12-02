@@ -10,6 +10,15 @@ export function bindSlipUi({ getState, persist, toast, uid, onAfter }) {
 
   $('#btn-i-slipped')?.addEventListener('click', open);
 
+  const bump = (delta) => {
+    const el = $('#slip-count');
+    if (!el) return;
+    const n = Math.min(99, Math.max(1, (Number(el.value) || 1) + delta));
+    el.value = String(n);
+  };
+  $('#slip-minus')?.addEventListener('click', () => bump(-1));
+  $('#slip-plus')?.addEventListener('click', () => bump(1));
+
   $('#slip-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const state = getState();

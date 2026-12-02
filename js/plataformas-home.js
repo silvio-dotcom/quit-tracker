@@ -180,11 +180,11 @@ export function renderPlataformasBrickStats(state, now = Date.now()) {
   if (rankEl) rankEl.textContent = rank.name;
 }
 
-export function renderPlataformasCravingHud(state) {
+export function renderPlataformasCravingHud(state, now = Date.now()) {
   const el = $('#plat-craving-wins');
   if (el) el.textContent = String(cravingsBeatenCount(state));
   const slip = $('#plat-slip-streak');
-  if (slip) slip.textContent = formatStreakSinceSlipLine(state, Date.now());
+  if (slip) slip.textContent = formatStreakSinceSlipLine(state, now);
 }
 
 export function renderPlataformasHome(state, now = Date.now()) {
@@ -193,7 +193,7 @@ export function renderPlataformasHome(state, now = Date.now()) {
   renderPlataformasStage(state, now);
   renderChipPathBlocks(state, now);
   renderPlataformasBrickStats(state, now);
-  renderPlataformasCravingHud(state);
+  renderPlataformasCravingHud(state, now);
   renderPlataformasHealthSign(state, now);
   renderPlataformasPipeRank(state, now);
 }

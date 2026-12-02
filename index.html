@@ -103,7 +103,7 @@
           </div>
           <div class="blk" id="plat-chip-path-blocks"></div>
         </div>
-        <div class="plat-bricks">
+        <div class="plat-bricks plat-bricks--three">
           <div class="plat-brick">
             <div class="in">
               <div class="k">AVOIDED</div>
@@ -116,17 +116,20 @@
               <div class="v px" id="plat-stat-rank">—</div>
             </div>
           </div>
+          <div class="plat-brick">
+            <div class="in">
+              <div class="k">WINS</div>
+              <div class="v px" id="plat-craving-wins">0</div>
+            </div>
+          </div>
         </div>
         <div class="plat-sign">
           <div class="k" id="plat-health-kicker">1-UP! HEALTH</div>
           <p id="plat-health-body"></p>
         </div>
+        <p class="plat-sos-hint pixel-label" id="plat-sos-hint">Craving? Tap SOS</p>
         <button type="button" id="btn-sos" class="plat-sos-btn" aria-label="Craving SOS — 3 minute rescue">SOS</button>
-        <div class="plat-craving-row card">
-          <span class="pixel-label">Cravings beaten</span>
-          <strong id="plat-craving-wins" class="plat-craving-wins">0</strong>
-          <p id="plat-slip-streak" class="muted small plat-slip-streak"></p>
-        </div>
+        <p id="plat-slip-streak" class="plat-slip-streak muted small" aria-live="polite"></p>
         <div class="plat-pipe-rank" id="plat-pipe-rank"></div>
         <div class="plat-home-actions">
           <button type="button" id="btn-share-progress" class="btn ghost full">Share my progress</button>
@@ -259,27 +262,31 @@
 
         <h2 class="section-title">Streaks</h2>
         <div class="card">
-          <p>Total smoke-free (quit date): <strong id="stats-total-streak">0 days</strong></p>
-          <p>Since last slip: <strong id="stats-current">0 days</strong></p>
-          <p class="muted small">Ranks, coins, and medals use total time unless you run a full reset.</p>
+          <p class="streak-line">Total smoke-free (quit date): <strong id="stats-total-streak" class="streak-pixel">0 days</strong></p>
+          <p class="streak-line">Since last slip: <strong id="stats-current" class="streak-pixel">0 days</strong></p>
+          <p class="muted small streak-note">Ranks, coins, and medals use total time unless you run a full reset.</p>
         </div>
 
         <h2 class="section-title">Backup</h2>
-        <div class="card form-card">
-          <label class="toggle-row">
+        <div id="backup-reminder-banner" class="backup-reminder-banner hidden" role="status">
+          <span>Weekly backup — export your JSON below.</span>
+          <button type="button" id="backup-reminder-dismiss" class="backup-reminder-dismiss" aria-label="Dismiss">✕</button>
+        </div>
+        <div class="card form-card backup-card">
+          <label class="toggle-row toggle-row--backup">
             <span>Weekly backup reminder</span>
             <input type="checkbox" id="toggle-weekly-backup" />
           </label>
-          <p class="muted small">Includes quit settings, slips, cravings, reasons, and medals.</p>
+          <p class="muted small backup-desc">Includes quit settings, slips, cravings, reasons, and medals.</p>
+          <p class="muted small backup-desc">Data stays on this device. Export often so you do not lose progress.</p>
+          <div class="row-actions backup-actions">
+            <button type="button" id="btn-export" class="btn">Export backup</button>
+            <label class="btn ghost file-label">
+              Import backup
+              <input type="file" id="import-file" accept="application/json" hidden />
+            </label>
+          </div>
         </div>
-        <div class="card row-actions">
-          <button type="button" id="btn-export" class="btn">Export backup</button>
-          <label class="btn ghost file-label">
-            Import backup
-            <input type="file" id="import-file" accept="application/json" hidden />
-          </label>
-        </div>
-        <p class="muted small">Data stays on this device. Export often so you do not lose progress.</p>
       </section>
     </main>
 
@@ -398,7 +405,12 @@
         <h2>Log a slip</h2>
         <p class="muted small">This keeps your original quit date and total smoke-free time. Ranks and coins still count from when you first quit.</p>
         <form id="slip-form" class="form-card">
-          <label>Cigarettes smoked<input type="number" id="slip-count" min="1" max="99" value="1" required /></label>
+          <label>Cigarettes smoked</label>
+          <div class="pixel-stepper slip-stepper">
+            <button type="button" id="slip-minus" class="pixel-stepper-btn" aria-label="Decrease">−</button>
+            <input type="number" id="slip-count" class="pixel-stepper-input" min="1" max="99" value="1" required />
+            <button type="button" id="slip-plus" class="pixel-stepper-btn" aria-label="Increase">+</button>
+          </div>
           <button type="submit" class="btn full">Log slip &amp; keep going</button>
           <button type="button" class="btn ghost full" data-close="modal-slip">Cancel</button>
         </form>
@@ -407,44 +419,64 @@
   </div>
 
   <div id="sos-overlay" class="sos-overlay" aria-hidden="true" data-step="intro">
-    <div class="sos-inner">
-      <button type="button" id="sos-close" class="sos-close" aria-label="Close rescue flow">✕</button>
-      <section class="sos-step sos-step-intro">
-        <h2 class="pixel-label">Craving SOS</h2>
-        <p class="muted">~3 minutes: breathe, play, remember why, check in.</p>
-        <button type="button" id="sos-intro-continue" class="btn full plat-sos-cta">Start rescue</button>
-      </section>
-      <section class="sos-step sos-step-breathing">
-        <h2 class="pixel-label">Box breathing</h2>
-        <p id="sos-breath-label" class="sos-breath-label">Breathe in</p>
-        <div id="sos-breath-box" class="sos-breath-box phase-in" aria-hidden="true"></div>
-        <p id="sos-breath-clock" class="sos-breath-clock">4s</p>
-      </section>
-      <section class="sos-step sos-step-game">
-        <h2 class="pixel-label">Catch coins</h2>
-        <p class="sos-game-hud">Score: <strong id="sos-game-score">0</strong> · <span id="sos-game-time">60</span>s</p>
-        <div id="sos-game-arena" class="sos-game-arena"></div>
-      </section>
-      <section class="sos-step sos-step-reasons">
-        <h2 class="pixel-label">My reasons</h2>
-        <div id="sos-reasons-list" class="sos-reasons-list"></div>
-        <button type="button" id="sos-reasons-continue" class="btn full">Continue</button>
-      </section>
-      <section class="sos-step sos-step-checkin">
-        <h2 class="pixel-label">Check-in</h2>
-        <label class="sos-check-label">Craving strength (1–5)
-          <input type="range" id="sos-intensity" min="1" max="5" value="3" />
-          <span id="sos-intensity-val">3</span>
-        </label>
-        <p class="sos-check-label">Trigger</p>
-        <div id="sos-triggers" class="sos-triggers"></div>
-        <fieldset class="sos-beaten-field">
-          <legend>Did you beat it?</legend>
-          <label><input type="radio" name="sos-beaten" id="sos-beaten-yes" value="yes" checked /> Yes</label>
-          <label><input type="radio" name="sos-beaten" id="sos-beaten-no" value="no" /> Not this time</label>
-        </fieldset>
-        <button type="button" id="sos-checkin-save" class="btn full">Save check-in</button>
-      </section>
+    <div class="sos-scene" aria-hidden="false">
+      <div class="plat-cloud plat-cloud--a sos-cloud" aria-hidden="true"></div>
+      <div class="plat-cloud plat-cloud--b sos-cloud" aria-hidden="true"></div>
+      <div class="sos-ground plat-ground" aria-hidden="true"></div>
+      <div class="sos-panel">
+        <button type="button" id="sos-close" class="sos-close" aria-label="Close rescue flow">✕</button>
+        <nav class="sos-stepper" aria-label="Rescue steps">
+          <span class="sos-stepper-item" data-stepper="breathe">Breathe</span>
+          <span class="sos-stepper-item" data-stepper="game">Play</span>
+          <span class="sos-stepper-item" data-stepper="checkin">Check in</span>
+        </nav>
+        <button type="button" id="sos-skip" class="sos-skip btn ghost">Skip</button>
+        <section class="sos-step sos-step-intro">
+          <h2 class="sos-title">CRAVING SOS</h2>
+          <p class="sos-sub">~3 minutes: breathe, play, remember why, check in.</p>
+          <button type="button" id="sos-intro-continue" class="btn full plat-sos-cta">Start rescue</button>
+        </section>
+        <section class="sos-step sos-step-breathing">
+          <h2 class="sos-title">BOX BREATHING</h2>
+          <p id="sos-breath-phase" class="sos-breath-phase">BREATHE IN</p>
+          <p id="sos-breath-cycle" class="sos-breath-cycle">1/3</p>
+          <div class="sos-breath-stage">
+            <div id="sos-breath-square" class="sos-breath-square phase-in" aria-hidden="true"></div>
+            <span id="sos-breath-dot" class="sos-breath-dot" aria-hidden="true"></span>
+          </div>
+          <p id="sos-breath-clock" class="sos-breath-clock">4s</p>
+          <div id="sos-reasons-snippet" class="sos-reasons-snippet"></div>
+        </section>
+        <section class="sos-step sos-step-game">
+          <h2 class="sos-title">CATCH COINS</h2>
+          <div class="plat-hud sos-game-hud">
+            <div><span class="l">SCORE</span><span class="v" id="sos-game-score">0</span></div>
+            <div><span class="l">TIME</span><span class="v"><span id="sos-game-time">60</span>s</span></div>
+          </div>
+          <div id="sos-game-arena" class="sos-game-arena">
+            <div id="sos-game-floor" class="sos-game-floor" aria-hidden="true"></div>
+            <div id="sos-paddle" class="sos-paddle" aria-hidden="true">🧱</div>
+          </div>
+        </section>
+        <section class="sos-step sos-step-reasons">
+          <h2 class="sos-title">MY REASONS</h2>
+          <div id="sos-reasons-list" class="sos-reasons-list"></div>
+          <button type="button" id="sos-reasons-continue" class="btn full">Continue</button>
+        </section>
+        <section class="sos-step sos-step-checkin">
+          <h2 class="sos-title">CHECK-IN</h2>
+          <p class="sos-check-label">How strong was the craving?</p>
+          <div id="sos-strength-pick" class="sos-strength-pick" data-value="3" role="group" aria-label="Strength 1 to 5"></div>
+          <p class="sos-check-label">Trigger</p>
+          <div id="sos-triggers" class="sos-triggers"></div>
+          <p class="sos-check-label">Did you beat it?</p>
+          <div id="sos-beaten-pick" class="sos-beaten-pick" data-value="yes" role="group" aria-label="Craving beaten">
+            <button type="button" class="sos-pixel-choice active" data-beaten="yes">Yes, I beat it</button>
+            <button type="button" class="sos-pixel-choice" data-beaten="no">Not this time</button>
+          </div>
+          <button type="button" id="sos-checkin-save" class="btn full sos-save-btn">Save check-in</button>
+        </section>
+      </div>
     </div>
   </div>
 
