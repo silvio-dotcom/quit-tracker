@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>Style 3 — Nature Growth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 412px;
+      min-height: 915px;
+      margin: 0 auto;
+      font-family: Nunito, system-ui, sans-serif;
+      background: linear-gradient(180deg, #e8f4e8 0%, #c5e0c5 55%, #8fb98f 100%);
+      color: #2d4a2d;
+      padding: 44px 22px 96px;
+    }
+    .sky { text-align: center; margin-bottom: 8px; }
+    .sky .n { font-size: 64px; font-weight: 800; color: #1e4620; line-height: 1; }
+    .sky .l { font-size: 17px; font-weight: 600; color: #3d6b3d; }
+    .tree-wrap {
+      height: 200px;
+      margin: 12px auto 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+    }
+    .tree svg { height: 190px; width: auto; filter: drop-shadow(0 8px 12px rgba(30,70,32,0.25)); }
+    .cards { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: rgba(255,255,255,0.88);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(45,74,45,0.12);
+    }
+    .card .row { display: flex; justify-content: space-between; align-items: baseline; }
+    .card .k { font-size: 12px; font-weight: 700; color: #5a8a5a; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card .v { font-size: 24px; font-weight: 800; color: #1e4620; }
+    .lvl {
+      text-align: center;
+      margin: 14px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      background: #3d8b47;
+      padding: 8px 18px;
+      border-radius: 99px;
+      display: inline-block;
+      width: 100%;
+    }
+    .grow-bar {
+      margin: 12px 0;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.75);
+      border-radius: 18px;
+    }
+    .grow-bar .t { font-size: 13px; font-weight: 700; color: #3d6b3d; margin-bottom: 8px; }
+    .grow-bar .track { height: 12px; background: #b8d4b8; border-radius: 99px; overflow: hidden; }
+    .grow-bar .track i { display: block; height: 100%; width: 60%; background: linear-gradient(90deg, #52b788, #2d6a4f); border-radius: 99px; }
+    .leaf-tip {
+      margin: 14px 0;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: #f4fff4;
+      border: 2px solid #95d5b2;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #2d4a2d;
+    }
+    .leaf-tip::before { content: '🌿 Health'; display: block; font-weight: 800; font-size: 12px; color: #40916c; margin-bottom: 6px; }
+    .sos {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 20px;
+      background: #e07a5f;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      margin: 12px 0 10px;
+      box-shadow: 0 6px 0 #c25a42;
+    }
+    .mission {
+      padding: 16px;
+      border-radius: 18px;
+      background: #fff8e7;
+      border: 2px dashed #d4a574;
+      font-size: 14px;
+      font-weight: 600;
+      color: #5c4a32;
+      line-height: 1.45;
+    }
+    .mission::before { content: '✨ Daily mission'; display: block; font-weight: 800; color: #bc6c25; margin-bottom: 6px; }
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 412px; display: grid; grid-template-columns: repeat(4,1fr);
+      padding: 12px 14px 28px;
+      background: rgba(232,244,232,0.95);
+      border-top: 2px solid #95d5b2;
+    }
+    nav a { text-align: center; font-size: 11px; font-weight: 700; color: #6b9b6b; text-decoration: none; }
+    nav a.on { color: #1e4620; }
+  </style>
+</head>
+<body>
+  <div class="sky">
+    <div class="n">48</div>
+    <div class="l">days growing smoke-free</div>
+  </div>
+  <div class="tree-wrap">
+    <svg viewBox="0 0 120 140" aria-hidden="true">
+      <rect x="52" y="95" width="16" height="45" rx="2" fill="#5c4033"/>
+      <ellipse cx="60" cy="70" rx="48" ry="52" fill="#2d6a4f"/>
+      <ellipse cx="48" cy="58" rx="28" ry="32" fill="#40916c"/>
+      <ellipse cx="72" cy="62" rx="26" ry="30" fill="#52b788"/>
+      <ellipse cx="60" cy="42" rx="22" ry="26" fill="#74c69d"/>
+      <circle cx="45" cy="75" r="6" fill="#b7e4c7" opacity="0.8"/>
+      <circle cx="78" cy="68" r="5" fill="#d8f3dc" opacity="0.9"/>
+    </svg>
+  </div>
+  <div class="lvl">Level 9 · Veteran 🌳</div>
+  <div class="cards">
+    <div class="card"><div class="row"><span class="k">Avoided</span><span class="v">720</span></div></div>
+    <div class="card"><div class="row"><span class="k">Saved</span><span class="v">$432</span></div></div>
+    <div class="card"><div class="row"><span class="k">Time back</span><span class="v">3d 0h</span></div></div>
+  </div>
+  <div class="grow-bar">
+    <div class="t">Next growth · 2 months (60%)</div>
+    <div class="track"><i></i></div>
+  </div>
+  <div class="leaf-tip">Coughing and shortness of breath decrease</div>
+  <button type="button" class="sos">SOS — steady through cravings</button>
+  <div class="mission">Take 5 deep breaths when a craving hits.</div>
+  <nav>
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+</body>
+</html>

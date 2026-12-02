@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>Style 2 — Health Rings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 412px;
+      min-height: 915px;
+      margin: 0 auto;
+      font-family: Inter, system-ui, sans-serif;
+      background: #0a0a0c;
+      color: #f5f5f7;
+      padding: 48px 24px 100px;
+    }
+  .header { text-align: center; margin-bottom: 28px; }
+  .header h1 { font-size: 15px; font-weight: 600; color: #98989d; text-transform: uppercase; letter-spacing: 0.08em; }
+  .rings {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 24px;
+  }
+  .rings svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-center .n { font-size: 52px; font-weight: 700; letter-spacing: -0.02em; }
+  .ring-center .s { font-size: 14px; color: #98989d; margin-top: 4px; }
+  .badge-lvl {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #ff375f, #ff9f0a);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .tile {
+    background: #1c1c1e;
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid #2c2c2e;
+  }
+  .tile .k { font-size: 11px; color: #98989d; text-transform: uppercase; letter-spacing: 0.06em; }
+  .tile .v { font-size: 22px; font-weight: 600; margin-top: 6px; }
+  .tile.wide { grid-column: span 2; }
+  .milestone {
+    margin: 16px 0;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border: 1px solid #2a2a4a;
+  }
+  .milestone .top { display: flex; justify-content: space-between; font-size: 13px; color: #98989d; margin-bottom: 10px; }
+  .milestone .bar { height: 8px; background: #2c2c2e; border-radius: 99px; overflow: hidden; }
+  .milestone .bar i { display: block; height: 100%; width: 60%; background: linear-gradient(90deg, #30d158, #64d2ff); border-radius: 99px; }
+  .health {
+    margin: 18px 0;
+    padding: 18px;
+    border-radius: 16px;
+    background: #1c1c1e;
+    border-left: 4px solid #64d2ff;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #d1d1d6;
+  }
+  .health em { display: block; font-style: normal; font-size: 11px; color: #64d2ff; text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+  .sos {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff375f, #ff6482);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 16px 0 12px;
+  }
+  .mission {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: #1c1c1e;
+    font-size: 14px;
+    color: #d1d1d6;
+    line-height: 1.45;
+  }
+  .mission b { display: block; font-size: 11px; color: #30d158; text-transform: uppercase; margin-bottom: 6px; }
+  nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 412px; display: grid; grid-template-columns: repeat(4,1fr);
+    padding: 10px 12px 26px; background: rgba(10,10,12,0.94);
+    border-top: 1px solid #2c2c2e;
+  }
+  nav a { text-align: center; font-size: 10px; color: #636366; text-decoration: none; padding: 8px; }
+  nav a.on { color: #64d2ff; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="header"><h1>Activity</h1></div>
+  <div class="rings">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#2c2c2e" stroke-width="8"/>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="url(#g1)" stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="245" stroke-dashoffset="49"/>
+      <circle cx="60" cy="60" r="40" fill="none" stroke="#2c2c2e" stroke-width="8"/>
+      <circle cx="60" cy="60" r="40" fill="none" stroke="url(#g2)" stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="188" stroke-dashoffset="75"/>
+      <circle cx="60" cy="60" r="28" fill="none" stroke="#2c2c2e" stroke-width="8"/>
+      <circle cx="60" cy="60" r="28" fill="none" stroke="url(#g3)" stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="132" stroke-dashoffset="46"/>
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff375f"/><stop offset="100%" stop-color="#ff9f0a"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#30d158"/><stop offset="100%" stop-color="#34c759"/></linearGradient>
+        <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64d2ff"/><stop offset="100%" stop-color="#5e5ce6"/></linearGradient>
+      </defs>
+    </svg>
+    <div class="ring-center">
+      <span class="n">48</span>
+      <span class="s">days smoke-free</span>
+    </div>
+  </div>
+  <div style="text-align:center"><span class="badge-lvl">Level 9 · Veteran</span></div>
+  <div class="grid">
+    <div class="tile"><div class="k">Avoided</div><div class="v">720</div></div>
+    <div class="tile"><div class="k">Saved</div><div class="v">$432</div></div>
+    <div class="tile wide"><div class="k">Time back</div><div class="v">3d 0h</div></div>
+  </div>
+  <div class="milestone">
+    <div class="top"><span>Next · 2 months</span><span>60%</span></div>
+    <div class="bar"><i></i></div>
+  </div>
+  <div class="health">
+    <em>Health</em>
+    Coughing and shortness of breath decrease
+  </div>
+  <button type="button" class="sos">SOS · Craving rescue</button>
+  <div class="mission"><b>Daily mission</b>Take 5 deep breaths when a craving hits.</div>
+  <nav>
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+</body>
+</html>

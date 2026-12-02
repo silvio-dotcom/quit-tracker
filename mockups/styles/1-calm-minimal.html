@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>Style 1 — Calm Minimal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 412px;
+      min-height: 915px;
+      margin: 0 auto;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: linear-gradient(180deg, #faf9f7 0%, #f0ebe4 100%);
+      color: #3d3a36;
+      padding: 52px 28px 88px;
+    }
+    .top { margin-bottom: 36px; }
+    .eyebrow { font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #8a847c; }
+    .days {
+      font-size: 96px;
+      font-weight: 300;
+      line-height: 1;
+      margin: 8px 0 4px;
+      color: #2c2926;
+      letter-spacing: -0.03em;
+    }
+    .days-sub { font-size: 18px; color: #6b6560; font-weight: 400; }
+    .stats {
+      display: grid;
+      gap: 14px;
+      margin: 32px 0;
+    }
+    .stat {
+      background: rgba(255,255,255,0.65);
+      border-radius: 16px;
+      padding: 18px 20px;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .stat .k { font-size: 12px; color: #9a948c; letter-spacing: 0.06em; text-transform: uppercase; }
+    .stat .v { font-size: 26px; font-weight: 500; margin-top: 4px; color: #2c2926; }
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 14px;
+      color: #5c574f;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .progress-block { margin: 28px 0; }
+    .progress-block .label { font-size: 14px; color: #6b6560; margin-bottom: 10px; }
+    .bar { height: 6px; background: #e5e0d8; border-radius: 99px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 60%; background: #7c9a8e; border-radius: 99px; }
+    .health {
+      margin: 24px 0;
+      padding: 22px 20px;
+      border-radius: 16px;
+      background: #fff;
+      border-left: 3px solid #7c9a8e;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #4a4641;
+    }
+    .health span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #9a948c; margin-bottom: 8px; }
+    .sos {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 14px;
+      background: #2c2926;
+      color: #faf9f7;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      margin: 20px 0 16px;
+    }
+    .mission {
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.8);
+      font-size: 14px;
+      line-height: 1.5;
+      color: #5c574f;
+    }
+    .mission strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #9a948c; margin-bottom: 8px; font-weight: 500; }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 412px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 12px 16px 28px;
+      background: rgba(250,249,247,0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+    nav a {
+      text-align: center;
+      font-size: 11px;
+      color: #9a948c;
+      text-decoration: none;
+      padding: 8px 0;
+    }
+    nav a.on { color: #2c2926; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="eyebrow">Smoke-free</div>
+    <div class="days">48</div>
+    <div class="days-sub">days · Level 9 Veteran</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">Avoided</div><div class="v">720 cigarettes</div></div>
+    <div class="stat"><div class="k">Saved</div><div class="v">$432</div></div>
+    <div class="stat"><div class="k">Time back</div><div class="v">3d 0h</div></div>
+  </div>
+  <div class="progress-block">
+    <div class="label">Next milestone · 2 months · 60%</div>
+    <div class="bar"><i></i></div>
+  </div>
+  <div class="health">
+    <span>Health recovery</span>
+    Coughing and shortness of breath decrease
+  </div>
+  <button type="button" class="sos">Craving SOS — 3 min rescue</button>
+  <div class="mission">
+    <strong>Daily mission</strong>
+    Take 5 deep breaths when a craving hits.
+  </div>
+  <nav>
+    <a href="#" class="on">Home</a>
+    <a href="#">Rank</a>
+    <a href="#">Medals</a>
+    <a href="#">More</a>
+  </nav>
+</body>
+</html>

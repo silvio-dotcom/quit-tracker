@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>Style 5 — Bold Playful</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 412px;
+      min-height: 915px;
+      margin: 0 auto;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #fff5f0;
+      color: #1a1a2e;
+      padding: 40px 20px 96px;
+    }
+    .blob {
+      background: #58cc02;
+      border-radius: 32px;
+      padding: 28px 24px;
+      color: #fff;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .blob::after {
+      content: '';
+      position: absolute;
+      width: 120px; height: 120px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      right: -30px; top: -30px;
+    }
+    .blob .n { font-size: 76px; font-weight: 800; line-height: 1; }
+    .blob .l { font-size: 18px; font-weight: 700; opacity: 0.95; margin-top: 4px; }
+    .blob .lvl {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 8px 16px;
+      background: #fff;
+      color: #58cc02;
+      font-size: 14px;
+      font-weight: 800;
+      border-radius: 16px;
+    }
+  .bubbles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .bubble {
+    border-radius: 24px;
+    padding: 18px 16px;
+    font-weight: 700;
+  }
+  .bubble.purple { background: #ce82ff; color: #4a1570; }
+  .bubble.blue { background: #1cb0f6; color: #fff; }
+  .bubble.orange { background: #ff9600; color: #fff; grid-column: span 2; text-align: center; }
+  .bubble .k { font-size: 11px; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.05em; }
+  .bubble .v { font-size: 28px; margin-top: 4px; }
+  .stamp {
+    background: #fff;
+    border: 4px solid #1a1a2e;
+    border-radius: 20px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 6px 6px 0 #1a1a2e;
+  }
+  .stamp .t { font-size: 13px; font-weight: 800; color: #777; margin-bottom: 10px; }
+  .stamp .track { height: 14px; background: #e5e5e5; border-radius: 99px; border: 3px solid #1a1a2e; overflow: hidden; }
+  .stamp .track i { display: block; height: 100%; width: 60%; background: #58cc02; }
+  .health {
+    background: #ddf4ff;
+    border-radius: 24px;
+    padding: 18px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 14px;
+    border: 3px solid #1cb0f6;
+  }
+  .health::before { content: '💪 Health boost'; display: block; font-size: 12px; font-weight: 800; color: #1cb0f6; margin-bottom: 6px; }
+  .sos {
+    width: 100%;
+    padding: 18px;
+    border: 4px solid #1a1a2e;
+    border-radius: 20px;
+    background: #ff4b4b;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    box-shadow: 6px 6px 0 #1a1a2e;
+  }
+  .mission {
+    background: #fff;
+    border: 4px solid #1a1a2e;
+    border-radius: 20px;
+    padding: 16px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 4px 4px 0 #1a1a2e;
+  }
+  .mission::before { content: '🎯 Daily mission'; display: block; font-weight: 800; margin-bottom: 6px; color: #ff9600; }
+  nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 412px; display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 6px; padding: 12px 14px 28px;
+    background: #fff;
+    border-top: 4px solid #1a1a2e;
+  }
+  nav a {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #999;
+    text-decoration: none;
+    padding: 10px 0;
+    border-radius: 14px;
+  }
+  nav a.on { background: #58cc02; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="blob">
+    <div class="n">48</div>
+    <div class="l">days smoke-free!</div>
+    <span class="lvl">LV 9 · Veteran</span>
+  </div>
+  <div class="bubbles">
+    <div class="bubble purple"><div class="k">Avoided</div><div class="v">720</div></div>
+    <div class="bubble blue"><div class="k">Saved</div><div class="v">$432</div></div>
+    <div class="bubble orange"><div class="k">Time back</div><div class="v">3d 0h</div></div>
+  </div>
+  <div class="stamp">
+    <div class="t">NEXT STOP · 2 months · 60%</div>
+    <div class="track"><i></i></div>
+  </div>
+  <div class="health">Coughing and shortness of breath decrease</div>
+  <button type="button" class="sos">SOS — Beat this craving!</button>
+  <div class="mission">Take 5 deep breaths when a craving hits.</div>
+  <nav>
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>Style 4 — Glassmorphism Premium</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 412px;
+      min-height: 915px;
+      margin: 0 auto;
+      font-family: Outfit, system-ui, sans-serif;
+      background: linear-gradient(145deg, #0f0c29 0%, #302b63 45%, #24243e 100%);
+      color: #f0f0f5;
+      padding: 52px 22px 96px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(120,119,198,0.45) 0%, transparent 70%);
+      top: -40px; right: -60px;
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: absolute;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(255,119,198,0.35) 0%, transparent 70%);
+      bottom: 120px; left: -40px;
+      pointer-events: none;
+    }
+    .content { position: relative; z-index: 1; }
+    .glass {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+    .hero {
+      padding: 28px 24px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .hero .n { font-size: 72px; font-weight: 300; letter-spacing: -0.02em; background: linear-gradient(180deg,#fff,#c4b5fd); -webkit-background-clip: text; color: transparent; }
+    .hero .sub { font-size: 14px; color: rgba(255,255,255,0.65); margin-top: 6px; }
+    .hero .rank { margin-top: 14px; font-size: 13px; font-weight: 500; color: #a5b4fc; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metrics .glass { padding: 14px 10px; text-align: center; border-radius: 18px; }
+    .metrics .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); }
+    .metrics .v { font-size: 18px; font-weight: 600; margin-top: 6px; }
+    .progress { padding: 18px 20px; margin-bottom: 14px; }
+    .progress .t { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .progress .track { height: 6px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; }
+    .progress .track i { display: block; height: 100%; width: 60%; background: linear-gradient(90deg, #818cf8, #c084fc); border-radius: 99px; }
+    .health { padding: 18px 20px; margin-bottom: 14px; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.88); }
+    .health small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #c4b5fd; margin-bottom: 8px; }
+    .sos {
+      width: 100%;
+      padding: 17px;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(236,72,153,0.5), rgba(139,92,246,0.5));
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .mission { padding: 18px 20px; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.85); }
+    .mission b { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); margin-bottom: 8px; font-weight: 500; }
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 412px; display: grid; grid-template-columns: repeat(4,1fr);
+      padding: 14px 16px 30px;
+      background: rgba(15,12,41,0.75);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    nav a { text-align: center; font-size: 10px; color: rgba(255,255,255,0.45); text-decoration: none; text-transform: uppercase; letter-spacing: 0.06em; }
+    nav a.on { color: #c4b5fd; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <div class="hero glass">
+      <div class="n">48</div>
+      <div class="sub">days smoke-free</div>
+      <div class="rank">Level 9 · Veteran</div>
+    </div>
+    <div class="metrics">
+      <div class="glass"><div class="k">Avoided</div><div class="v">720</div></div>
+      <div class="glass"><div class="k">Saved</div><div class="v">$432</div></div>
+      <div class="glass"><div class="k">Time</div><div class="v">3d</div></div>
+    </div>
+    <div class="progress glass">
+      <div class="t"><span>Next milestone</span><span>2 mo · 60%</span></div>
+      <div class="track"><i></i></div>
+    </div>
+    <div class="health glass">
+      <small>Health insight</small>
+      Coughing and shortness of breath decrease
+    </div>
+    <button type="button" class="sos">Craving SOS</button>
+    <div class="mission glass">
+      <b>Daily mission</b>
+      Take 5 deep breaths when a craving hits.
+    </div>
+  </div>
+  <nav>
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+</body>
+</html>
