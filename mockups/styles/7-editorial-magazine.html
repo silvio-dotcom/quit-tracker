@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>Style 7 — Editorial Magazine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 412px;
+      min-height: 915px;
+      margin: 0 auto;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      background: #f5f0e8;
+      color: #2c2824;
+      padding: 48px 32px 100px;
+    }
+    .masthead {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #8a8278;
+      border-bottom: 1px solid #cfc5b8;
+      padding-bottom: 12px;
+      margin-bottom: 32px;
+    }
+    .days {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 112px;
+      font-weight: 600;
+      line-height: 0.9;
+      color: #1a1714;
+      font-style: italic;
+    }
+    .sub { font-size: 15px; color: #6b635a; margin-top: 12px; line-height: 1.5; }
+    .sub em { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; color: #3d3832; }
+    .divider { width: 48px; height: 2px; background: #b8956b; margin: 28px 0; }
+    .stats { display: flex; flex-direction: column; gap: 20px; margin: 24px 0; }
+    .stat .k { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #9a9086; }
+    .stat .v { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 600; margin-top: 4px; color: #1a1714; }
+    .progress { margin: 28px 0; padding-top: 20px; border-top: 1px solid #cfc5b8; }
+    .progress .t { font-size: 13px; color: #6b635a; margin-bottom: 10px; }
+    .progress .track { height: 3px; background: #ddd6cc; }
+    .progress .track i { display: block; height: 100%; width: 60%; background: #8b6914; }
+    .pullquote {
+      margin: 28px 0;
+      padding: 0 0 0 20px;
+      border-left: 2px solid #b8956b;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      line-height: 1.45;
+      font-style: italic;
+      color: #3d3832;
+    }
+    .pullquote cite { display: block; font-family: 'Source Sans 3', sans-serif; font-style: normal; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #9a9086; margin-top: 10px; }
+    .sos {
+      width: 100%;
+      padding: 16px;
+      background: transparent;
+      border: 1px solid #2c2824;
+      color: #2c2824;
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin: 20px 0 16px;
+    }
+    .mission { font-size: 14px; line-height: 1.55; color: #4a4540; }
+    .mission b { font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; color: #8a8278; display: block; margin-bottom: 6px; }
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 412px; display: grid; grid-template-columns: repeat(4,1fr);
+      padding: 16px 24px 32px; background: #f5f0e8; border-top: 1px solid #cfc5b8;
+    }
+    nav a { text-align: center; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #9a9086; text-decoration: none; }
+    nav a.on { color: #1a1714; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="masthead">Quit Journal · Issue 48</div>
+  <div class="days">48</div>
+  <p class="sub">Days without smoke · <em>Level 9 Veteran</em></p>
+  <div class="divider"></div>
+  <div class="stats">
+    <div class="stat"><div class="k">Cigarettes avoided</div><div class="v">720</div></div>
+    <div class="stat"><div class="k">Money retained</div><div class="v">$432</div></div>
+    <div class="stat"><div class="k">Time regained</div><div class="v">3d 0h</div></div>
+  </div>
+  <div class="progress">
+    <div class="t">Toward 2 months · 60% complete</div>
+    <div class="track"><i></i></div>
+  </div>
+  <blockquote class="pullquote">
+    Coughing and shortness of breath decrease
+    <cite>Health milestone</cite>
+  </blockquote>
+  <button type="button" class="sos">Craving SOS</button>
+  <p class="mission"><b>Today</b>Take 5 deep breaths when a craving hits.</p>
+  <nav>
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+</body>
+</html>

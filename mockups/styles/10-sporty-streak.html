@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>Style 10 — Sporty Streak</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 412px;
+      min-height: 915px;
+      margin: 0 auto;
+      font-family: Barlow, system-ui, sans-serif;
+      background: #0d0d0d;
+      color: #f5f5f5;
+      padding: 44px 16px 96px;
+    }
+    .strip {
+      background: linear-gradient(135deg, #fc4c02 0%, #e83d00 100%);
+      margin: -44px -16px 20px;
+      padding: 28px 20px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .strip::after {
+      content: '';
+      position: absolute;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 80px;
+      opacity: 0.25;
+    }
+    .streak {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 8px;
+    }
+    .streak .flame { font-size: 22px; }
+    .strip .n {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 88px;
+      font-weight: 700;
+      line-height: 1;
+      color: #fff;
+    }
+    .strip .meta { font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.85); margin-top: 4px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      padding: 14px 12px;
+      border-radius: 8px;
+    }
+    .stat .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #888; font-weight: 600; }
+    .stat .v { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #fc4c02; margin-top: 4px; }
+    .stat.wide { grid-column: span 2; }
+    .stat.wide .v { color: #fff; font-size: 24px; }
+    .chart {
+      background: #141414;
+      border-radius: 8px;
+      padding: 14px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #262626;
+    }
+    .chart .t { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #888; margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .chart .t strong { color: #fc4c02; }
+    .bars { display: flex; align-items: flex-end; gap: 6px; height: 56px; }
+    .bars i { flex: 1; background: #333; border-radius: 2px 2px 0 0; min-height: 8px; }
+    .bars i:nth-child(1) { height: 40%; }
+    .bars i:nth-child(2) { height: 55%; }
+    .bars i:nth-child(3) { height: 48%; }
+    .bars i:nth-child(4) { height: 72%; background: #fc4c02; }
+    .bars i:nth-child(5) { height: 60%; background: #fc4c02; opacity: 0.6; }
+    .split-bar { margin-top: 10px; height: 6px; background: #2a2a2a; border-radius: 3px; overflow: hidden; }
+    .split-bar span { display: block; height: 100%; width: 60%; background: #fc4c02; }
+    .pr {
+      padding: 14px;
+      background: #141414;
+      border-left: 3px solid #fc4c02;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: #ccc;
+    }
+    .pr em { display: block; font-style: normal; font-size: 10px; color: #fc4c02; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+    .sos {
+      width: 100%;
+      padding: 16px;
+      background: #fc4c02;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .workout {
+      background: #1a1a1a;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 14px;
+      color: #aaa;
+      border: 1px dashed #333;
+    }
+    .workout b { display: block; color: #fff; font-size: 11px; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.08em; }
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 412px; display: grid; grid-template-columns: repeat(4,1fr);
+      padding: 10px 12px 26px;
+      background: #0d0d0d;
+      border-top: 1px solid #262626;
+    }
+    nav a { text-align: center; font-size: 10px; font-weight: 600; text-transform: uppercase; color: #666; text-decoration: none; padding: 10px; }
+    nav a.on { color: #fc4c02; }
+  </style>
+</head>
+<body>
+  <div class="strip">
+    <div class="streak"><span class="flame">🔥</span> 48-day streak · Personal best</div>
+    <div class="n">48</div>
+    <div class="meta">DAYS SMOKE-FREE · LEVEL 9 VETERAN</div>
+  </div>
+  <div class="grid">
+    <div class="stat"><div class="k">Cigs avoided</div><div class="v">720</div></div>
+    <div class="stat"><div class="k">Cash saved</div><div class="v">$432</div></div>
+    <div class="stat wide"><div class="k">Time back</div><div class="v">3d 0h</div></div>
+  </div>
+  <div class="chart">
+    <div class="t">Weekly activity <strong>↑ 12%</strong></div>
+    <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="t" style="margin-top:14px">Goal: 2 months <strong>60%</strong></div>
+    <div class="split-bar"><span></span></div>
+  </div>
+  <div class="pr">
+    <em>Recovery PR</em>
+    Coughing and shortness of breath decrease
+  </div>
+  <button type="button" class="sos">SOS · Crisis interval</button>
+  <div class="workout"><b>Daily challenge</b>Take 5 deep breaths when a craving hits.</div>
+  <nav>
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+</body>
+</html>

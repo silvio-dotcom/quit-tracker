@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>Style 6 — Neo-Brutalism</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 412px;
+      min-height: 915px;
+      margin: 0 auto;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background: #f4f0e6;
+      color: #000;
+      padding: 36px 18px 96px;
+    }
+    .card {
+      border: 4px solid #000;
+      box-shadow: 8px 8px 0 #000;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+    }
+    .hero { background: #ffeb3b; }
+    .hero .n { font-size: 88px; font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; }
+    .hero .l { font-size: 22px; font-weight: 700; margin-top: 8px; text-transform: uppercase; }
+    .hero .rank {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #000;
+      color: #ffeb3b;
+      font-size: 14px;
+      font-weight: 700;
+      border: 3px solid #000;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .mini { padding: 16px; font-weight: 700; }
+    .mini.a { background: #ff6b6b; }
+    .mini.b { background: #4ecdc4; }
+    .mini.wide { grid-column: span 2; background: #a78bfa; text-align: center; font-size: 20px; }
+    .mini .k { font-size: 11px; text-transform: uppercase; }
+    .mini .v { font-size: 26px; margin-top: 4px; }
+    .bar-wrap { background: #fff; margin-bottom: 16px; }
+    .bar-wrap .t { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .bar { height: 20px; border: 4px solid #000; background: #fff; }
+    .bar i { display: block; height: 100%; width: 60%; background: #000; }
+    .tip { background: #c4f542; font-size: 15px; font-weight: 500; line-height: 1.4; margin-bottom: 16px; }
+    .tip strong { display: block; font-size: 12px; text-transform: uppercase; margin-bottom: 8px; }
+    .sos {
+      width: 100%;
+      padding: 18px;
+      font-size: 18px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #000;
+      color: #fff;
+      border: 4px solid #000;
+      box-shadow: 6px 6px 0 #ff6b6b;
+      margin-bottom: 14px;
+    }
+    .mission { background: #fff; font-size: 15px; font-weight: 500; line-height: 1.45; }
+    .mission b { display: block; text-transform: uppercase; font-size: 12px; margin-bottom: 8px; }
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 412px; display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
+      padding: 12px 14px 28px; background: #f4f0e6; border-top: 4px solid #000;
+    }
+    nav a {
+      text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      text-decoration: none; color: #000; padding: 12px 0;
+      border: 3px solid #000; background: #fff; box-shadow: 4px 4px 0 #000;
+    }
+    nav a.on { background: #ffeb3b; }
+  </style>
+</head>
+<body>
+  <div class="card hero">
+    <div class="n">48</div>
+    <div class="l">Days smoke-free</div>
+    <span class="rank">LV 9 · VETERAN</span>
+  </div>
+  <div class="row">
+    <div class="card mini a"><div class="k">Avoided</div><div class="v">720</div></div>
+    <div class="card mini b"><div class="k">Saved</div><div class="v">$432</div></div>
+    <div class="card mini wide"><div class="k">Time back</div><div class="v">3d 0h</div></div>
+  </div>
+  <div class="card bar-wrap">
+    <div class="t"><span>NEXT · 2 MONTHS</span><span>60%</span></div>
+    <div class="bar"><i></i></div>
+  </div>
+  <div class="card tip">
+    <strong>Health</strong>
+    Coughing and shortness of breath decrease
+  </div>
+  <button type="button" class="sos">SOS · 3 min rescue</button>
+  <div class="card mission"><b>Daily mission</b>Take 5 deep breaths when a craving hits.</div>
+  <nav>
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+</body>
+</html>

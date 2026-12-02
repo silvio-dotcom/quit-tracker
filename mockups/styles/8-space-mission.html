@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>Style 8 — Mission Control</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 412px;
+      min-height: 915px;
+      margin: 0 auto;
+      font-family: Rajdhani, system-ui, sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, #1a2840 0%, #050810 55%, #000 100%);
+      color: #c8e6ff;
+      padding: 44px 20px 96px;
+    }
+    .hud-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: Orbitron, sans-serif; font-size: 10px; letter-spacing: 0.2em;
+      color: #5a9fd4; margin-bottom: 16px;
+    }
+    .journey {
+      height: 140px;
+      margin: 8px 0 20px;
+      position: relative;
+      border: 1px solid rgba(90,159,212,0.4);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(10,20,40,0.9), rgba(0,0,0,0.6));
+      overflow: hidden;
+    }
+    .journey svg { width: 100%; height: 100%; }
+    .center-stat { text-align: center; margin-bottom: 18px; }
+    .center-stat .n {
+      font-family: Orbitron, sans-serif;
+      font-size: 56px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 24px rgba(90,200,255,0.5);
+    }
+    .center-stat .l { font-size: 14px; letter-spacing: 0.25em; text-transform: uppercase; color: #5a9fd4; }
+    .center-stat .rank { margin-top: 8px; color: #ffb347; font-weight: 600; font-size: 15px; }
+    .panels { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+    .panel {
+      border: 1px solid rgba(90,159,212,0.35);
+      background: rgba(0,20,40,0.5);
+      padding: 12px 8px;
+      text-align: center;
+      border-radius: 4px;
+    }
+    .panel .k { font-size: 9px; letter-spacing: 0.15em; color: #5a9fd4; }
+    .panel .v { font-size: 20px; font-weight: 600; color: #fff; margin-top: 4px; }
+    .trajectory {
+      padding: 14px 16px;
+      border: 1px solid rgba(90,159,212,0.4);
+      border-radius: 4px;
+      margin-bottom: 14px;
+      background: rgba(0,30,60,0.4);
+    }
+    .trajectory .t { font-size: 12px; letter-spacing: 0.1em; color: #5a9fd4; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .trajectory .track { height: 6px; background: #0a1a2a; border-radius: 2px; overflow: hidden; }
+    .trajectory .track i { display: block; height: 100%; width: 60%; background: linear-gradient(90deg, #00d4ff, #7b68ee); box-shadow: 0 0 8px #00d4ff; }
+    .bio {
+      padding: 14px;
+      border-left: 2px solid #00d4ff;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #a8d4f0;
+      margin-bottom: 14px;
+      background: rgba(0,40,80,0.25);
+    }
+    .bio::before { content: 'BIO SCAN'; display: block; font-size: 10px; letter-spacing: 0.2em; color: #00d4ff; margin-bottom: 6px; }
+    .sos {
+      width: 100%; padding: 14px;
+      font-family: Orbitron, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      background: linear-gradient(180deg, #ff6b35, #c41e3a);
+      border: 1px solid #ff8c69;
+      color: #fff;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      box-shadow: 0 0 20px rgba(255,107,53,0.4);
+    }
+    .mission {
+      padding: 12px 14px;
+      border: 1px dashed rgba(90,159,212,0.5);
+      font-size: 14px;
+      color: #c8e6ff;
+    }
+    .mission b { color: #ffb347; font-size: 11px; letter-spacing: 0.15em; }
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 412px; display: grid; grid-template-columns: repeat(4,1fr);
+      padding: 12px 14px 28px;
+      background: rgba(5,8,16,0.95);
+      border-top: 1px solid rgba(90,159,212,0.3);
+    }
+    nav a { text-align: center; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #5a7a9a; text-decoration: none; }
+    nav a.on { color: #00d4ff; }
+  </style>
+</head>
+<body>
+  <div class="hud-top"><span>MISSION QT-48</span><span>T+48D</span></div>
+  <div class="journey">
+    <svg viewBox="0 0 372 140" preserveAspectRatio="xMidYMid slice">
+      <defs><radialGradient id="pl" cx="80%" cy="30%"><stop offset="0%" stop-color="#ffb347"/><stop offset="100%" stop-color="#4a2040"/></radialGradient></defs>
+      <circle cx="20" cy="70" r="3" fill="#fff" opacity="0.6"/>
+      <circle cx="80" cy="40" r="1" fill="#fff" opacity="0.4"/>
+      <circle cx="200" cy="25" r="1" fill="#fff" opacity="0.5"/>
+      <circle cx="300" cy="90" r="2" fill="#fff" opacity="0.3"/>
+      <path d="M 40 95 Q 120 50 200 55 T 320 65" fill="none" stroke="#5a9fd4" stroke-width="1" stroke-dasharray="4 4" opacity="0.7"/>
+      <circle cx="85" cy="78" r="14" fill="#3a5a7a" stroke="#00d4ff" stroke-width="2"/>
+      <text x="85" y="83" text-anchor="middle" fill="#fff" font-size="10" font-family="sans-serif">YOU</text>
+      <circle cx="295" cy="62" r="28" fill="url(#pl)"/>
+      <text x="295" y="68" text-anchor="middle" fill="#fff" font-size="9" font-family="sans-serif">2 MO</text>
+    </svg>
+  </div>
+  <div class="center-stat">
+    <div class="n">48</div>
+    <div class="l">Days in orbit</div>
+    <div class="rank">LEVEL 9 · VETERAN</div>
+  </div>
+  <div class="panels">
+    <div class="panel"><div class="k">Avoid</div><div class="v">720</div></div>
+    <div class="panel"><div class="k">Fuel $</div><div class="v">432</div></div>
+    <div class="panel"><div class="k">Time</div><div class="v">3d</div></div>
+  </div>
+  <div class="trajectory">
+    <div class="t"><span>TRAJECTORY · 2 MONTHS</span><span>60%</span></div>
+    <div class="track"><i></i></div>
+  </div>
+  <div class="bio">Coughing and shortness of breath decrease</div>
+  <button type="button" class="sos">SOS · ABORT CRAVING</button>
+  <div class="mission"><b>OBJ:</b> Take 5 deep breaths when a craving hits.</div>
+  <nav>
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+</body>
+</html>
