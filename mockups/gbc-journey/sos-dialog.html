@@ -6,25 +6,27 @@
   <title>GBC Journey — SOS dialog</title>
   <link rel="stylesheet" href="gbc-journey.css" />
 </head>
-<body>
+<body class="scene-fill">
   <div class="shell sos-shell">
-    <div class="sos-hdr">
-      <h1 style="font-size:22px;font-weight:700">SOS rescue</h1>
-      <p style="font-size:15px;margin-top:6px">Craving battle · stay with your Sproutling</p>
+    <p class="sos-hdr">SOS · craving route</p>
+    <div class="mini-stats">
+      <div>Saved<span>$432</span></div>
+      <div>Cigs out<span>720</span></div>
+      <div>Wins<span>8</span></div>
     </div>
-    <div class="sos-arena">
-      <canvas id="map" style="width:100%;height:100%;image-rendering:pixelated" width="352" height="160"></canvas>
+    <div class="journey-wrap journey-wrap--fill">
+      <div class="cap"><span>Slow down on the path</span><span>Tap dialog ▼</span></div>
+      <canvas id="map"></canvas>
     </div>
-    <button type="button" class="btn-sos" style="margin-top:16px">Engage breathing drill</button>
   </div>
   <div class="rpg-dialog" role="dialog">
     <div class="name">Sproutling</div>
-    <p class="text">I'm right here! Cravings are like wild patches—walk through, don't stop. Breathe 4-4-6 with me. You saved $432 and 720 cigs on this road. You can beat this wave.<span class="caret"></span></p>
+    <p class="text">I'm walking behind you — don't turn back. Cravings are tall grass: push through. Breathe 4-4-6. You already crossed Monthton. You can beat this wave.<span class="caret"></span></p>
   </div>
+  <nav class="nav" style="display:none"></nav>
   <script type="module">
     import { drawMap } from './gbc-draw.js';
-    const c = document.getElementById('map');
-    drawMap(c, { days: 48, mood: 'sad', showCompanion: true, companionStage: 'teen' });
+    drawMap(document.getElementById('map'), { days: 48, mood: 'sad', companionStage: 'teen' });
   </script>
 </body>
 </html>

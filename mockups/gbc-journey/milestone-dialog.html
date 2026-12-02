@@ -6,7 +6,7 @@
   <title>GBC Journey — Milestone dialog</title>
   <link rel="stylesheet" href="gbc-journey.css" />
 </head>
-<body>
+<body class="scene-fill">
   <div class="shell">
     <div class="hud">
       <div class="cell"><div class="l">Days</div><div class="v">48</div></div>
@@ -14,21 +14,21 @@
       <div class="cell"><div class="l">Saved</div><div class="v">$432</div></div>
       <div class="cell"><div class="l">Level</div><div class="v">9</div></div>
     </div>
-    <div class="journey-wrap" style="margin-top:24px">
-      <div class="cap"><span>Monthton reached!</span><span>Day 30+</span></div>
-      <canvas id="map" width="352" height="192"></canvas>
+    <div class="journey-wrap journey-wrap--fill">
+      <div class="cap"><span>Monthton · milestone</span><span>Tile 48 of 365</span></div>
+      <canvas id="map" aria-label="Journey map at Monthton"></canvas>
     </div>
   </div>
   <div class="rpg-dialog" role="dialog" aria-label="Milestone message">
-    <div class="name">Guide · Nurse Eli</div>
-    <p class="text">Welcome to Monthton! You've walked a full month without smoke. Your Sproutling grew stronger and coughing should be easing. Rest at the inn, then keep east toward Quarterport.<span class="caret"></span></p>
+    <div class="name">Guide · Nurse Eli @ Rest Center</div>
+    <p class="text">Welcome to Monthton! A full month smoke-free. Your Sproutling evolved to teen form. Coughing eases — rest at the inn, then head east to Quarterport.<span class="caret"></span></p>
   </div>
   <nav class="nav">
     <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
   </nav>
   <script type="module">
     import { drawMap } from './gbc-draw.js';
-    drawMap(document.getElementById('map'), { days: 48, mood: 'happy' });
+    drawMap(document.getElementById('map'), { days: 48, mood: 'happy', companionStage: 'teen' });
   </script>
 </body>
 </html>
