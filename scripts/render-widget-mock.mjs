@@ -19,7 +19,7 @@ fs.mkdirSync(out, { recursive: true });
 const MS_H = 60 * 60 * 1000;
 const MS_D = 24 * MS_H;
 
-const fontB64 = fs.readFileSync(path.join(repo, 'fonts/PressStart2P-Regular.ttf')).toString('base64');
+const fontB64 = fs.readFileSync(path.join(repo, 'fonts/Nunito-Regular.ttf')).toString('base64');
 const logoB64 = fs.readFileSync(path.join(drawable, 'widget_logo.png')).toString('base64');
 
 function coinB64(tierId) {
@@ -138,7 +138,7 @@ function isDiasAccentI(norm, i) {
 }
 
 function measureP2(ctx, text, size) {
-  ctx.font = size + 'px P2';
+  ctx.font = '700 ' + size + 'px Nunito,sans-serif';
   if (needsDiasAccent(text)) {
     const norm = normalizeDiasWords(text);
     let w = 0;
@@ -149,7 +149,7 @@ function measureP2(ctx, text, size) {
 }
 
 function drawP2(ctx, text, x, y, size, color, shadow) {
-  ctx.font = size + 'px P2';
+  ctx.font = '700 ' + size + 'px Nunito,sans-serif';
   ctx.textBaseline = 'alphabetic';
   if (needsDiasAccent(text)) {
     const norm = normalizeDiasWords(text);
@@ -203,17 +203,18 @@ async function loadImg(b64) {
 }
 
 async function paint() {
-  const ff = new FontFace('P2', 'url(data:font/ttf;base64,' + M.fontB64 + ')');
+  const ff = new FontFace('Nunito', 'url(data:font/ttf;base64,' + M.fontB64 + ')');
   await ff.load();
   document.fonts.add(ff);
-  await document.fonts.load(Math.ceil(8 * S) + 'px P2');
+  await document.fonts.load('700 ' + Math.ceil(9 * S) + 'px Nunito');
   await document.fonts.ready;
 
   const c = document.getElementById('c');
   c.width = M.outW;
   c.height = M.outH;
   const ctx = c.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.textRendering = 'optimizeLegibility';
 
   ctx.fillStyle = '#5c94fc';
   ctx.fillRect(0, 0, M.outW, M.outH);

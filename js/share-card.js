@@ -32,14 +32,19 @@ function drawFrame(ctx, w, h) {
   return { ix, iy, iw, ih };
 }
 
-async function loadPixelFont() {
+async function loadShareFonts() {
   try {
-    await document.fonts.load('600 24px "Pixelify Sans"');
-    await document.fonts.load('700 28px "Pixelify Sans"');
+    await document.fonts.load('600 14px Nunito');
+    await document.fonts.load('700 14px Nunito');
+    await document.fonts.load('700 52px "Pixelify Sans"');
+    await document.fonts.load('700 36px "Pixelify Sans"');
   } catch {
     /* fallback */
   }
 }
+
+const READABLE = 'Nunito, system-ui, sans-serif';
+const DISPLAY = '"Pixelify Sans", system-ui, sans-serif';
 
 /**
  * Pure stats for tests (no canvas).
@@ -97,10 +102,10 @@ function drawStatBrick(ctx, x, y, w, h, kicker, value) {
   ctx.lineWidth = 6;
   ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
   ctx.textAlign = 'left';
-  ctx.font = '600 22px "Pixelify Sans", system-ui, sans-serif';
-  ctx.fillStyle = '#7a2b00';
+  ctx.font = `700 14px ${READABLE}`;
+  ctx.fillStyle = '#4a1600';
   ctx.fillText(kicker, x + 14, y + 36);
-  ctx.font = '700 22px "Pixelify Sans", system-ui, sans-serif';
+  ctx.font = `700 20px ${READABLE}`;
   ctx.fillStyle = '#111';
   const val = value.length > 14 ? `${value.slice(0, 13)}…` : value;
   ctx.fillText(val, x + 14, y + 78);
@@ -109,7 +114,7 @@ function drawStatBrick(ctx, x, y, w, h, kicker, value) {
 function drawWordmark(ctx, cx, bottomY) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#1f3c8c';
-  ctx.font = '700 18px "Pixelify Sans", system-ui, sans-serif';
+  ctx.font = `700 16px ${READABLE}`;
   ctx.fillText('Quit Tracker', cx, bottomY);
   ctx.textAlign = 'left';
 }
@@ -123,17 +128,17 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
   const W = SHARE_CARD_W;
   const H = SHARE_CARD_H;
 
-  await loadPixelFont();
+  await loadShareFonts();
   const { ix, iy, iw, ih } = drawFrame(ctx, W, H);
   const cx = ix + iw / 2;
 
   ctx.textAlign = 'center';
 
   if (kind === 'progress') {
-    ctx.font = '700 52px "Pixelify Sans", system-ui, sans-serif';
+    ctx.font = `700 52px ${DISPLAY}`;
     ctx.fillStyle = '#c84c0c';
     ctx.fillText(meta.headline, cx, iy + 120);
-    ctx.font = '700 32px "Pixelify Sans", system-ui, sans-serif';
+    ctx.font = `700 32px ${DISPLAY}`;
     ctx.fillStyle = '#1f3c8c';
     ctx.fillText(meta.subhead, cx, iy + 175);
   } else {
@@ -144,8 +149,8 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
     ctx.fillStyle = '#c84c0c';
     const head = meta.headline.length > 16 ? `${meta.headline.slice(0, 15)}…` : meta.headline;
     ctx.fillText(head, cx, iy + 200);
-    ctx.font = '600 28px "Pixelify Sans", system-ui, sans-serif';
-    ctx.fillStyle = '#7a2b00';
+    ctx.font = `600 22px ${READABLE}`;
+    ctx.fillStyle = '#4a1600';
     ctx.fillText(meta.subhead, cx, iy + 248);
   }
 
@@ -172,7 +177,7 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
   }
 
   if (kind === 'rank') {
-    ctx.font = '600 26px "Pixelify Sans", system-ui, sans-serif';
+    ctx.font = `600 22px ${READABLE}`;
     ctx.fillStyle = '#111';
     ctx.fillText(`Current rank: ${meta.rankName}`, cx, artY + 220);
   }

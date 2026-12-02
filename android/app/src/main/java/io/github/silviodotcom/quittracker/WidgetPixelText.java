@@ -10,15 +10,15 @@ import android.text.StaticLayout;
 import android.text.TextPaint;
 import androidx.core.content.res.ResourcesCompat;
 
-/** Renders Press Start 2P lines to bitmaps for RemoteViews (custom fonts in XML are unsupported). */
+/** Renders readable widget text to bitmaps for RemoteViews (custom fonts in XML are unsupported). */
 public final class WidgetPixelText {
     private static final int SHADOW = 0xFF1F3C8C;
 
     private WidgetPixelText() {}
 
-    public static Typeface pixelFont(Context context) {
-        Typeface tf = ResourcesCompat.getFont(context, R.font.pressstart2p);
-        return tf != null ? tf : Typeface.MONOSPACE;
+    public static Typeface readableFont(Context context) {
+        Typeface tf = ResourcesCompat.getFont(context, R.font.nunito);
+        return tf != null ? tf : Typeface.SANS_SERIF;
     }
 
     public static float scaleForWidth(int widgetMinWidthDp) {
@@ -27,9 +27,6 @@ public final class WidgetPixelText {
 
     public static Bitmap line(Context context, String text, float sp, int color, int maxWidthPx, float scale) {
         if (text == null) text = "";
-        if (needsDiasAccent(text)) {
-            return lineWithPixelDias(context, text, sp, color, maxWidthPx, scale);
-        }
         return linePlain(context, text, sp, color, maxWidthPx, scale);
     }
 
@@ -56,10 +53,10 @@ public final class WidgetPixelText {
 
     private static TextPaint basePaint(Context context, float sp, float scale) {
         TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        paint.setAntiAlias(false);
-        paint.setSubpixelText(false);
-        paint.setFilterBitmap(false);
-        paint.setTypeface(pixelFont(context));
+        paint.setAntiAlias(true);
+        paint.setSubpixelText(true);
+        paint.setFilterBitmap(true);
+        paint.setTypeface(readableFont(context));
         paint.setTextSize(sp * scale * context.getResources().getDisplayMetrics().scaledDensity);
         return paint;
     }

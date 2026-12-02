@@ -1,0 +1,29 @@
+/* Self-hosted readable UI font (offline / APK-safe) */
+@font-face {
+  font-family: 'Nunito';
+  src: url('../fonts/Nunito-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('../fonts/Nunito-latin-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('../fonts/Nunito-latin-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-readable: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-pixel-display: 'Pixelify Sans', var(--font-readable);
+  --text-min-body: 14px;
+  --leading-body: 1.45;
+}
