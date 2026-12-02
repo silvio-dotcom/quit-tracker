@@ -562,7 +562,7 @@ function bindEvents() {
   $('#badge-sections')?.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-share-badge]');
     if (!btn) return;
-  e.preventDefault();
+    e.preventDefault();
     const id = btn.dataset.shareBadge;
     const achievement = achievementsForState(state).find((a) => a.id === id);
     if (!achievement) return;
