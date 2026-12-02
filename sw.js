@@ -1,9 +1,10 @@
-const BUILD = '35';
+const BUILD = '36';
 const CACHE_NAME = `quit-tracker-v${BUILD}`;
 
 const PRECACHE = [
   './',
   './index.html',
+  `./css/typography.css?v=${BUILD}`,
   `./css/styles.css?v=${BUILD}`,
   `./css/pixel-theme.css?v=${BUILD}`,
   `./css/plataformas-theme.css?v=${BUILD}`,
@@ -42,6 +43,12 @@ const PRECACHE = [
   './js/xp.js',
   './js/badge-year-scale.js',
   './js/pixel-nav-icons.js',
+  './fonts/Nunito-latin-400.woff2',
+  './fonts/Nunito-latin-600.woff2',
+  './fonts/Nunito-latin-700.woff2',
+  './fonts/Nunito-latin-800.woff2',
+  './fonts/PixelifySans-latin-400.woff2',
+  './fonts/PixelifySans-latin-600.woff2',
   './fonts/PressStart2P-Regular.ttf',
   './manifest.webmanifest',
   './icons/icon-192.png',

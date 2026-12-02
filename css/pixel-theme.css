@@ -6,7 +6,7 @@
   --pixel-border-dark: #0c1218;
   --pixel-shadow: #070b10;
   --pixel-highlight: #5a6d88;
-  --pixel-body: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
+  --pixel-body: var(--font-readable, 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif);
   --pixel-display: 'Pixelify Sans', system-ui, sans-serif;
 }
 
@@ -546,4 +546,68 @@ label,
   .badge-progress-fill {
     transition: none;
   }
+}
+
+/* v36 readability: Nunito for UI; Pixelify only on large hero numerals */
+body.plat-world {
+  font-family: var(--plat-body, var(--pixel-body));
+  image-rendering: auto;
+}
+
+body.plat-world .pixel-display,
+body.plat-world h1,
+body.plat-world h2,
+body.plat-world h3,
+body.plat-world .section-title,
+body.plat-world .section-sub,
+body.plat-world .hero-label,
+body.plat-world .stat-label,
+body.plat-world .stat-value,
+body.plat-world .rank-dash-label,
+body.plat-world .rank-dash-name,
+body.plat-world .rank-dash-pct,
+body.plat-world .next-up-heading,
+body.plat-world .next-up-tag,
+body.plat-world .next-up-countdown,
+body.plat-world .next-up-title,
+body.plat-world .btn,
+body.plat-world .btn-install-header,
+body.plat-world .nav-btn span,
+body.plat-world .pixel-label,
+body.plat-world .badge-summary-count,
+body.plat-world .badge-filter-chip {
+  font-family: var(--plat-body, var(--pixel-body));
+  font-size: 14px;
+  font-weight: 700;
+}
+
+body.plat-world .rank-row-req {
+  font-family: var(--plat-body, var(--pixel-body));
+  font-size: 14px;
+  font-weight: 600;
+}
+
+body.plat-world .plat-hud .l,
+body.plat-world .badge-list-heading,
+body.plat-world .badge-next-up-kicker,
+body.plat-world .badge-next-up-title,
+body.plat-world .badge-pct,
+body.plat-world .home-level-pill,
+body.plat-world .rank-hero-name,
+body.plat-world .rank-score,
+body.plat-world .rank-row-name,
+body.plat-world .toast,
+body.plat-world .modal-panel h2,
+body.plat-world .modal-panel .rank-up-label,
+body.plat-world #badge-summary,
+body.plat-world .brand h1 {
+  font-family: var(--plat-body, var(--pixel-body));
+  letter-spacing: 0.01em;
+}
+
+/* Pixelify ONLY on the giant home day counter */
+body.plat-world .plat-hero .n,
+body.plat-world .counter-val.hero-days {
+  font-family: var(--plat-display, var(--pixel-display));
+  letter-spacing: 0.02em;
 }
