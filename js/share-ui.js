@@ -22,20 +22,28 @@ function closeModal() {
  * @param {object} state
  * @param {(msg: string) => void} toast
  */
-export async function openSharePreview(state, toast) {
-  const { text, render } = prepareShareContent(state);
-  const blob = await render();
-  const url = URL.createObjectURL(blob);
-  pending = { text, blob, url, state };
-
-  const img = $('#share-preview-image');
-  const pre = $('#share-preview-text');
-  if (img) {
-    img.src = url;
-    img.alt = 'Share preview';
+export async function openSharePreview(state, toast, kind = 'progress', extra = {}) {
+  try {
+    const { text, render } = prepareShareContent(state, Date.now(), kind, extra);
+    const blob = await render();
+    const url = URL.createObjectURL(blob);
+    pending = { text, blob, url, state, kind, extra };
+    const titleEl = $('#share-preview-title');
+    if (titleEl) {
+      titleEl.textContent =
+        kind === 'badge' ? 'Share medal' : kind === 'rank' ? 'Share rank' : kind === 'goal' ? 'Share goal' : 'Share my progress';
+    }
+    const img = $('#share-preview-image');
+    const pre = $('#share-preview-text');
+    if (img) {
+      img.src = url;
+      img.alt = 'Share card preview';
+    }
+    if (pre) pre.textContent = text;
+    openModal();
+  } catch {
+    toast?.('Could not prepare share');
   }
-  if (pre) pre.textContent = text;
-  openModal();
 }
 
 /**

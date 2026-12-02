@@ -12,9 +12,9 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/styles.css?v=32" />
-  <link rel="stylesheet" href="css/plataformas-theme.css?v=32" />
-  <link rel="stylesheet" href="css/pixel-theme.css?v=32" />
+  <link rel="stylesheet" href="css/styles.css?v=34" />
+  <link rel="stylesheet" href="css/plataformas-theme.css?v=34" />
+  <link rel="stylesheet" href="css/pixel-theme.css?v=34" />
   <style>
     html.qt-native-android #btn-install-header,
     html.qt-native-android [data-install-ui],
@@ -22,7 +22,7 @@
       display: none !important;
     }
   </style>
-  <script>window.__QT_BUILD__ = '32';</script>
+  <script>window.__QT_BUILD__ = '34';</script>
   <script src="capacitor.js"></script>
   <script>
     (function () {
@@ -42,7 +42,7 @@
       if (native) document.documentElement.classList.add('qt-native-android');
       if (!native) {
         var s = document.createElement('script');
-        s.src = 'js/sw-register.js?v=32';
+        s.src = 'js/sw-register.js?v=34';
         document.head.appendChild(s);
       }
     })();
@@ -116,12 +116,12 @@
               <div class="v px" id="plat-stat-rank">—</div>
             </div>
           </div>
-          <div class="plat-brick">
+          <button type="button" class="plat-brick plat-brick-btn" id="btn-insights-wins" aria-label="Open craving insights">
             <div class="in">
               <div class="k">WINS</div>
               <div class="v px" id="plat-craving-wins">0</div>
             </div>
-          </div>
+          </button>
         </div>
         <div class="plat-sign">
           <div class="k" id="plat-health-kicker">1-UP! HEALTH</div>
@@ -129,7 +129,9 @@
         </div>
         <p class="plat-sos-hint pixel-label" id="plat-sos-hint">Craving? Tap SOS</p>
         <button type="button" id="btn-sos" class="plat-sos-btn" aria-label="Craving SOS — 3 minute rescue">SOS</button>
-        <p id="plat-slip-streak" class="plat-slip-streak muted small" aria-live="polite"></p>
+        <div id="daily-mission-card" class="plat-mission-card"></div>
+        <div id="money-goal-card" class="plat-goal-card"></div>
+        <button type="button" id="btn-daily-checkin" class="btn ghost full plat-checkin-btn">Daily check-in</button>
         <div class="plat-pipe-rank" id="plat-pipe-rank"></div>
         <div class="plat-home-actions">
           <button type="button" id="btn-share-progress" class="btn ghost full">Share my progress</button>
@@ -209,6 +211,7 @@
           <p class="muted small">Next rank</p>
           <div class="progress-track lg"><div id="rank-hero-bar" class="progress-fill rank"></div></div>
           <p id="rank-hero-next" class="muted small"></p>
+          <button type="button" id="btn-share-rank" class="btn ghost full" aria-label="Share rank card">Share</button>
         </div>
         <h3 class="section-title">Rank ladder</h3>
         <div id="rank-ladder" class="rank-ladder"></div>
@@ -223,6 +226,13 @@
         <div id="medallas-ladder" class="chips-path-grid" aria-label="Badge ladder"></div>
         <div id="badge-filters" class="badge-filters" role="tablist" aria-label="Badge categories"></div>
         <div id="badge-sections" class="badge-sections"></div>
+      </section>
+
+      <section data-view="insights" class="view hidden">
+        <button type="button" class="btn ghost insights-back" id="btn-insights-back">← Home</button>
+        <h2 class="section-title plat-view-header">Craving insights</h2>
+        <p class="section-sub muted">On-device patterns from your SOS logs and check-ins.</p>
+        <div id="insights-root"></div>
       </section>
 
       <section data-view="more" class="view hidden">
@@ -253,6 +263,57 @@
           <button type="button" id="btn-install-more" class="btn ghost full">Add to Home Screen</button>
         </div>
 
+        <h2 class="section-title">Insights</h2>
+        <div class="card row-actions">
+          <button type="button" id="btn-open-insights" class="btn ghost full">Open craving insights</button>
+        </div>
+
+        <h2 class="section-title">Accessibility</h2>
+        <div class="card form-card a11y-card">
+          <p class="plat-field-label">Reduce motion</p>
+          <div class="plat-segmented" id="reduce-motion-segments" role="group" aria-label="Reduce motion">
+            <button type="button" data-reduce-value="system" class="active">System</button>
+            <button type="button" data-reduce-value="on">On</button>
+            <button type="button" data-reduce-value="off">Off</button>
+          </div>
+          <label class="toggle-row toggle-row--backup plat-toggle">
+            <span>Larger text (+15%)</span>
+            <input type="checkbox" id="toggle-a11y-large-text" aria-label="Larger text" />
+          </label>
+          <p class="muted small a11y-help">Turns off confetti, coin spin, cloud drift, and shortens SOS animations.</p>
+        </div>
+
+        <h2 class="section-title">Quit buddy</h2>
+        <div class="card form-card buddy-card">
+          <label>Buddy name (optional)<input type="text" id="settings-buddy-name" maxlength="40" placeholder="Alex" autocomplete="off" /></label>
+          <button type="button" id="btn-send-buddy" class="btn ghost full" aria-label="Send smoke-free update to buddy">Send update to buddy</button>
+          <p class="muted small a11y-help">Opens your share sheet with a short text update — no server.</p>
+        </div>
+
+        <h2 class="section-title">Smart reminders</h2>
+        <div class="card form-card reminders-card">
+          <label class="toggle-row toggle-row--backup plat-toggle">
+            <span>Daily mission reminder</span>
+            <input type="checkbox" id="toggle-reminder-mission" aria-label="Daily mission reminder" />
+          </label>
+          <label class="reminder-time-row"><span>Time</span><input type="time" id="reminder-mission-time" value="09:00" aria-label="Mission reminder time" /></label>
+          <label class="toggle-row toggle-row--backup plat-toggle">
+            <span>Daily check-in (evening)</span>
+            <input type="checkbox" id="toggle-reminder-checkin" aria-label="Daily check-in reminder" />
+          </label>
+          <label class="reminder-time-row"><span>Time</span><input type="time" id="reminder-checkin-time" value="20:00" aria-label="Check-in reminder time" /></label>
+          <label class="toggle-row toggle-row--backup plat-toggle">
+            <span>Risky-time heads-up (after 5+ craving logs)</span>
+            <input type="checkbox" id="toggle-reminder-risky" aria-label="Risky time reminder" />
+          </label>
+          <p class="muted small backup-desc">Uses local notifications on Android when permission is granted.</p>
+        </div>
+
+        <h2 class="section-title">Money goal</h2>
+        <div class="card row-actions">
+          <button type="button" id="btn-goal-setup-more" class="btn ghost full">Set or edit reward goal</button>
+        </div>
+
         <h2 class="section-title">My reasons</h2>
         <div class="card form-card">
           <p class="muted small">Up to 5 short reminders for SOS mode (optional).</p>
@@ -269,7 +330,7 @@
 
         <h2 class="section-title">Backup</h2>
         <div id="backup-reminder-banner" class="backup-reminder-banner hidden" role="status">
-          <span>Weekly backup — export your JSON below.</span>
+          <span>Time for your weekly backup. Tap Export below.</span>
           <button type="button" id="backup-reminder-dismiss" class="backup-reminder-dismiss" aria-label="Dismiss">✕</button>
         </div>
         <div class="card form-card backup-card">
@@ -309,7 +370,8 @@
         <div id="rank-up-icon" class="rank-up-icon">🏅</div>
         <h2 id="rank-up-title">Champion</h2>
         <p id="rank-up-desc" class="muted center"></p>
-        <button type="button" class="btn full" data-close="modal-rank-up">Keep climbing</button>
+        <button type="button" id="btn-share-rank-up" class="btn full" aria-label="Share rank card">Share</button>
+        <button type="button" class="btn ghost full" data-close="modal-rank-up">Keep climbing</button>
       </div>
     </div>
   </div>
@@ -399,6 +461,48 @@
     </div>
   </div>
 
+  <div id="modal-daily-checkin" class="modal" aria-modal="true">
+    <div class="modal-backdrop dark">
+      <div class="modal-panel">
+        <h2>Daily check-in</h2>
+        <p class="muted small">Once per day — feeds your Insights.</p>
+        <p class="sos-check-label">Mood</p>
+        <div id="checkin-mood-pick" class="checkin-mood-pick" data-value="3"></div>
+        <p class="sos-check-label">Cravings today</p>
+        <div id="checkin-craving-pick" class="checkin-craving-pick" data-value="0"></div>
+        <button type="button" id="btn-save-checkin" class="btn full">Save check-in</button>
+        <button type="button" class="btn ghost full" data-close="modal-daily-checkin">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-goal-setup" class="modal" aria-modal="true">
+    <div class="modal-backdrop dark">
+      <div class="modal-panel">
+        <h2>Reward goal</h2>
+        <form id="goal-form" class="form-card">
+          <label>Name<input type="text" id="goal-title" placeholder="Trip to Cancun" maxlength="80" required /></label>
+          <label>Target amount<input type="number" id="goal-amount" min="1" step="0.01" placeholder="255" required /></label>
+          <label>Icon<select id="goal-emoji"></select></label>
+          <button type="submit" class="btn full">Save goal</button>
+          <button type="button" class="btn ghost full" data-close="modal-goal-setup">Cancel</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-goal-reached" class="modal" aria-modal="true">
+    <div class="modal-backdrop dark">
+      <div class="modal-panel rank-up-panel">
+        <p class="rank-up-label">Goal reached!</p>
+        <h2 id="goal-reached-title">—</h2>
+        <p id="goal-reached-body" class="muted center"></p>
+        <button type="button" id="btn-share-goal-reached" class="btn full" aria-label="Share goal reached card">Share</button>
+        <button type="button" class="btn ghost full" id="btn-goal-reached-next">Set next goal</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-slip" class="modal" aria-modal="true">
     <div class="modal-backdrop dark">
       <div class="modal-panel">
@@ -480,6 +584,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/bootstrap.js?v=32"></script>
+  <script type="module" src="js/bootstrap.js?v=34"></script>
 </body>
 </html>

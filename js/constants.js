@@ -205,6 +205,7 @@ export const BADGE_CATEGORIES = [
   { id: 'money', label: 'Money', emoji: '💰' },
   { id: 'timeback', label: 'Time back', emoji: '⏳' },
   { id: 'craving', label: 'Cravings', emoji: '🆘' },
+  { id: 'mission', label: 'Missions', emoji: '📋' },
 ];
 
 /** Maps pre–v9 achievement ids to current ids; streak badges removed. */
@@ -230,7 +231,7 @@ export const ACHIEVEMENT_IDS = new Set(allBadgeTemplateIds());
 
 export function defaultState() {
   return {
-    version: 6,
+    version: 8,
     profile: {
       displayName: 'Silvio',
       quitDate: null,
@@ -254,5 +255,14 @@ export function defaultState() {
     weeklyBackupReminder: false,
     lastBackupAt: null,
     lastBackupReminderAt: null,
+    dailyCheckIns: [],
+    missionLog: [],
+    missionStreak: 0,
+    reminders: null,
+    moneyGoal: { active: null, history: [] },
+    v33Migration: false,
+    v34Migration: false,
+    a11y: { reduceMotion: null, largerText: false },
+    buddyName: '',
   };
 }

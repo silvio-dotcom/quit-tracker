@@ -1,6 +1,7 @@
 import { msSinceQuit } from './stats.js';
 import { unlockedAchievements } from './achievements.js';
 import { cravingsBeatenCount } from './journal.js';
+import { totalMissionsCompleted } from './missions.js';
 import { BADGE_YEAR_MS } from './badge-year-scale.js';
 
 const MS_H = 60 * 60 * 1000;
@@ -9,6 +10,7 @@ const TIME_XP_COEFF = 0.35;
 const TIME_XP_POWER = 1.1;
 const XP_PER_BADGE = 4;
 const XP_PER_CRAVING_BEATEN = 6;
+const XP_PER_MISSION = 3;
 export const MAX_LEVEL = 20;
 
 export const LEVEL_TITLES = [
@@ -41,7 +43,8 @@ export function totalXp(state, now = Date.now()) {
   const timeXp = Math.floor(hours ** TIME_XP_POWER * TIME_XP_COEFF);
   const badgeXp = Math.floor(badges * XP_PER_BADGE);
   const cravingXp = Math.floor(cravingsBeatenCount(state) * XP_PER_CRAVING_BEATEN);
-  return timeXp + badgeXp + cravingXp;
+  const missionXp = Math.floor(totalMissionsCompleted(state) * XP_PER_MISSION);
+  return timeXp + badgeXp + cravingXp + missionXp;
 }
 
 /** XP cost to advance from `level` to `level + 1` (quick early, slower later). */
