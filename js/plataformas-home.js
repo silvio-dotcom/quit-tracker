@@ -60,7 +60,7 @@ export function renderChipPathBlocks(state, now = Date.now()) {
   const filled = Math.round((pct / 100) * PATH_BLOCKS);
   const blocks = [];
   for (let i = 0; i < PATH_BLOCKS; i += 1) {
-    blocks.push(i < filled ? '<i class="used" aria-hidden="true"></i>' : '<i class="q" aria-hidden="true">?</i>');
+    blocks.push(i < filled ? '<i class="used" aria-hidden="true"></i>' : '<i class="empty" aria-hidden="true"></i>');
   }
   root.innerHTML = blocks.join('');
   const headTarget = $('#plat-path-target');
@@ -88,15 +88,7 @@ export function renderPlataformasStage(state, now = Date.now()) {
   } else if (next) {
     coinHtml = renderPixelCoin(next.tier, { size: coinSize, mode: 'next', progress: next.progress, idleSpin: spin });
   }
-  const lastQ = atMax
-    ? '<div class="qb plat-castle" aria-hidden="true">★</div>'
-    : '<div class="qb" aria-hidden="true">?</div>';
-  stage.innerHTML = `<div class="plat-stage-coin">${coinHtml}</div>
-    <div class="plat-stage-blocks">
-      <div class="qb u" aria-hidden="true"></div>
-      <div class="qb u" aria-hidden="true"></div>
-      ${lastQ}
-    </div>`;
+  stage.innerHTML = `<div class="plat-stage-coin arcade-sigil-stage">${coinHtml}</div>`;
   const tag = $('#plat-medal-tag');
   if (tag) {
     if (earned) {
@@ -116,13 +108,13 @@ export function renderPlataformasHealthSign(state, now = Date.now()) {
   const recentDone = [...items].reverse().find((m) => m.done);
   const next = getNextHealthMilestone(state, now);
   if (recentDone) {
-    k.textContent = `1-UP! HEALTH ${recentDone.title}`.toUpperCase();
+    k.textContent = `HEALTH + ${recentDone.title}`.toUpperCase();
     p.textContent = recentDone.displayBenefit;
   } else if (next) {
-    k.textContent = `1-UP! HEALTH ${next.title}`.toUpperCase();
+    k.textContent = `HEALTH + ${next.title}`.toUpperCase();
     p.textContent = next.displayBenefit;
   } else {
-    k.textContent = '1-UP! HEALTH';
+    k.textContent = 'HEALTH BOOST';
     p.textContent = 'Keep it smoke-free — every minute counts.';
   }
 }
@@ -133,13 +125,11 @@ export function renderPlataformasPipeRank(state, now = Date.now()) {
   const metrics = rankMetrics(state, now);
   const next = getNextRank(metrics);
   if (!next) {
-    el.innerHTML = `<div class="pipe" aria-hidden="true"><div class="top"></div><div class="body"></div></div>
-      <div class="txt">Max rank reached — ${htmlPixelifyWord('legend')}</div>`;
+    el.innerHTML = `<div class="txt">Max rank reached — ${htmlPixelifyWord('legend')}</div>`;
     return;
   }
   const req = formatSmokeFreeRequirement(next.smokeFreeMs);
-  el.innerHTML = `<div class="pipe" aria-hidden="true"><div class="top"></div><div class="body"></div></div>
-    <div class="txt">Next rank:<br><b>${htmlPixelifyWord(next.name.toUpperCase())}</b> ${req}</div>`;
+  el.innerHTML = `<div class="txt">Next rank:<br><b>${htmlPixelifyWord(next.name.toUpperCase())}</b> ${req}</div>`;
 }
 
 export function renderPlataformasHud(state, now = Date.now()) {
@@ -154,7 +144,7 @@ export function renderPlataformasHud(state, now = Date.now()) {
   if (daysEl) daysEl.setAttribute('aria-label', `${days} days smoke-free`);
   const coinsEl = $('#plat-hud-coins');
   setText('#plat-hud-coins', `${earnedCount}/${totalChips}`);
-  if (coinsEl) coinsEl.setAttribute('aria-label', `${earnedCount} of ${totalChips} badges earned`);
+  if (coinsEl) coinsEl.setAttribute('aria-label', `${earnedCount} of ${totalChips} sigils earned`);
   const moneyEl = $('#plat-hud-money');
   setText('#plat-hud-money', saved);
   if (moneyEl) moneyEl.setAttribute('aria-label', `${saved} saved`);

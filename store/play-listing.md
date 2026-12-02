@@ -8,7 +8,7 @@ Smoke-free journey, offline
 
 ## Full description (≤4000 chars)
 
-Quit Tracker helps you stay smoke-free with a retro pixel “platform” home screen, medals, ranks, and craving SOS — all on your device, no account required.
+Quit Tracker helps you stay smoke-free with a retro pixel arcade home screen, medals, ranks, and craving SOS — all on your device, no account required.
 
 **Smoke-free journey**
 - Live counter, money saved, cigarettes avoided

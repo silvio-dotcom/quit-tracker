@@ -21,7 +21,7 @@ let breathOnDone = null;
 let gameOnDone = null;
 
 const COIN_TIER = BASE_SMOKE_FREE_CHIPS[2] || BASE_SMOKE_FREE_CHIPS[0];
-const COIN_HTML = renderPixelCoin(COIN_TIER, { size: 36, mode: 'earned', idleSpin: false });
+const GEM_HTML = renderPixelCoin(COIN_TIER, { size: 36, mode: 'earned', idleSpin: false });
 
 function $(sel, root = document) {
   return root.querySelector(sel);
@@ -232,8 +232,8 @@ function runCoinGame(onDone, { demo = false } = {}) {
 
   const spawnCoin = (y = -40, x) => {
     const el = document.createElement('span');
-    el.className = 'sos-falling-coin';
-    el.innerHTML = COIN_HTML;
+    el.className = 'sos-falling-gem';
+    el.innerHTML = GEM_HTML;
     const w = arena.clientWidth;
     const posX = x ?? 24 + Math.random() * Math.max(40, w - 60);
     el.style.left = `${posX}px`;

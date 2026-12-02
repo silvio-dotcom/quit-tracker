@@ -1,6 +1,4 @@
-/**
- * Original 8-bit pixel-art smoke-free coins (Mario-inspired style, not Nintendo assets).
- */
+/** Original 8-bit smoke-free tier sigils (hex gem shape, Quit Quest palette). */
 
 const OUTLINE = '#1a1228';
 
@@ -51,27 +49,25 @@ const LOCK_OFFSETS = [
   [1, 3],
 ];
 
-function insideEllipse(x, y, w, h) {
+function insideGem(x, y, w, h) {
   const cx = (w - 1) / 2;
   const cy = (h - 1) / 2;
-  const rx = w / 2 - 0.05;
-  const ry = h / 2 - 0.05;
-  const nx = (x - cx) / rx;
-  const ny = (y - cy) / ry;
-  return nx * nx + ny * ny <= 1;
+  const nx = Math.abs(x - cx) / Math.max(1, w / 2 - 0.5);
+  const ny = Math.abs(y - cy) / Math.max(1, h / 2 - 0.5);
+  return nx + ny <= 1;
 }
 
 function isOutline(x, y, w, h) {
-  if (!insideEllipse(x, y, w, h)) return false;
+  if (!insideGem(x, y, w, h)) return false;
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
-    if (!insideEllipse(x + dx, y + dy, w, h)) return true;
+    if (!insideGem(x + dx, y + dy, w, h)) return true;
   }
   return false;
 }
 
 function isSlot(x, y, w, h) {
   const cx = Math.floor(w / 2);
-  return (x === cx || x === cx - 1) && y >= Math.floor(h * 0.22) && y <= Math.floor(h * 0.78) && insideEllipse(x, y, w, h);
+  return (x === cx || x === cx - 1) && y >= Math.floor(h * 0.22) && y <= Math.floor(h * 0.78) && insideGem(x, y, w, h);
 }
 
 function fillForPixel(x, y, w, colors) {
@@ -109,7 +105,7 @@ function buildCoinPixels(w, h, tier, mode) {
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (!insideEllipse(x, y, w, h)) continue;
+      if (!insideGem(x, y, w, h)) continue;
       let fill;
       if (isOutline(x, y, w, h)) {
         fill = colors.outline;
@@ -131,7 +127,7 @@ function buildCoinPixels(w, h, tier, mode) {
     for (const [dx, dy] of LOCK_OFFSETS) {
       const px = lx + dx;
       const py = ly + dy;
-      if (insideEllipse(px, py, w, h)) grid.set(`${px},${py}`, lockFill);
+      if (insideGem(px, py, w, h)) grid.set(`${px},${py}`, lockFill);
     }
   }
 
@@ -158,14 +154,14 @@ export function renderPixelCoin(tier, opts = {}) {
   const displayW = Math.round(size * (gw / gh));
   const pixels = buildCoinPixels(gw, gh, tier, mode === 'next' ? 'earned' : mode);
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${gw} ${gh}" width="${displayW}" height="${size}" class="pixel-coin-svg" shape-rendering="crispEdges" aria-hidden="true">${pixels}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${gw} ${gh}" width="${displayW}" height="${size}" class="pixel-sigil-svg pixel-coin-svg" shape-rendering="crispEdges" aria-hidden="true">${pixels}</svg>`;
 
-  const spinClass = idleSpin ? 'pixel-coin-spin' : '';
+  const spinClass = idleSpin ? 'pixel-sigil-spin pixel-coin-spin' : '';
   const frameClass = [
-    'pixel-coin-frame',
-    mode === 'next' ? 'pixel-coin-frame--next' : '',
-    mode === 'locked' ? 'pixel-coin-frame--locked' : '',
-    isMedallion ? 'pixel-coin-frame--star' : '',
+    'pixel-sigil-frame pixel-coin-frame',
+    mode === 'next' ? 'pixel-sigil-frame--next pixel-coin-frame--next' : '',
+    mode === 'locked' ? 'pixel-sigil-frame--locked pixel-coin-frame--locked' : '',
+    isMedallion ? 'pixel-sigil-frame--star pixel-coin-frame--star' : '',
   ]
     .filter(Boolean)
     .join(' ');

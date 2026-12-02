@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="plat-world-root">
+<html lang="en" class="arcade-world-root">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#5c94fc" />
+  <meta name="theme-color" content="#221d52" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Quit" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,9 +12,9 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/styles.css?v=34" />
-  <link rel="stylesheet" href="css/plataformas-theme.css?v=34" />
-  <link rel="stylesheet" href="css/pixel-theme.css?v=34" />
+  <link rel="stylesheet" href="css/styles.css?v=35" />
+  <link rel="stylesheet" href="css/arcade-theme.css?v=35" />
+  <link rel="stylesheet" href="css/pixel-theme.css?v=35" />
   <style>
     html.qt-native-android #btn-install-header,
     html.qt-native-android [data-install-ui],
@@ -22,7 +22,7 @@
       display: none !important;
     }
   </style>
-  <script>window.__QT_BUILD__ = '34';</script>
+  <script>window.__QT_BUILD__ = '35';</script>
   <script src="capacitor.js"></script>
   <script>
     (function () {
@@ -42,13 +42,13 @@
       if (native) document.documentElement.classList.add('qt-native-android');
       if (!native) {
         var s = document.createElement('script');
-        s.src = 'js/sw-register.js?v=34';
+        s.src = 'js/sw-register.js?v=35';
         document.head.appendChild(s);
       }
     })();
   </script>
 </head>
-<body class="plat-world">
+<body class="arcade-world">
   <div id="app">
     <header class="top-bar">
       <div class="brand">
@@ -63,16 +63,13 @@
 
     <main class="main-content">
       <section data-view="home" class="view">
-        <div class="plat-cloud plat-cloud--a" aria-hidden="true"></div>
-        <div class="plat-cloud plat-cloud--b" aria-hidden="true"></div>
-        <div class="plat-cloud plat-cloud--c" aria-hidden="true"></div>
-        <div class="plat-hud" aria-label="Quick stats">
+        <div class="plat-hud arcade-hud" aria-label="Quick stats">
           <div>
             <div class="l" id="plat-hud-dias-label">DAYS</div>
             <div class="v" id="plat-hud-days">000</div>
           </div>
           <div>
-            <div class="l">COINS</div>
+            <div class="l">SIGILS</div>
             <div class="v"><span id="plat-hud-coins">0/16</span></div>
           </div>
           <div>
@@ -124,7 +121,7 @@
           </button>
         </div>
         <div class="plat-sign">
-          <div class="k" id="plat-health-kicker">1-UP! HEALTH</div>
+          <div class="k" id="plat-health-kicker">HEALTH BOOST</div>
           <p id="plat-health-body"></p>
         </div>
         <p class="plat-sos-hint pixel-label" id="plat-sos-hint">Craving? Tap SOS</p>
@@ -280,7 +277,7 @@
             <span>Larger text (+15%)</span>
             <input type="checkbox" id="toggle-a11y-large-text" aria-label="Larger text" />
           </label>
-          <p class="muted small a11y-help">Turns off confetti, coin spin, cloud drift, and shortens SOS animations.</p>
+          <p class="muted small a11y-help">Turns off celebration bursts, sigil spin, scanlines, and shortens SOS animations.</p>
         </div>
 
         <h2 class="section-title">Quit buddy</h2>
@@ -325,7 +322,7 @@
         <div class="card">
           <p class="streak-line">Total smoke-free (quit date): <strong id="stats-total-streak" class="streak-pixel">0 days</strong></p>
           <p class="streak-line">Since last slip: <strong id="stats-current" class="streak-pixel">0 days</strong></p>
-          <p class="muted small streak-note">Ranks, coins, and medals use total time unless you run a full reset.</p>
+          <p class="muted small streak-note">Ranks, sigils, and medals use total time unless you run a full reset.</p>
         </div>
 
         <h2 class="section-title">Backup</h2>
@@ -507,7 +504,7 @@
     <div class="modal-backdrop dark">
       <div class="modal-panel">
         <h2>Log a slip</h2>
-        <p class="muted small">This keeps your original quit date and total smoke-free time. Ranks and coins still count from when you first quit.</p>
+        <p class="muted small">This keeps your original quit date and total smoke-free time. Ranks and sigils still count from when you first quit.</p>
         <form id="slip-form" class="form-card">
           <label>Cigarettes smoked</label>
           <div class="pixel-stepper slip-stepper">
@@ -524,8 +521,6 @@
 
   <div id="sos-overlay" class="sos-overlay" aria-hidden="true" data-step="intro">
     <div class="sos-scene" aria-hidden="false">
-      <div class="plat-cloud plat-cloud--a sos-cloud" aria-hidden="true"></div>
-      <div class="plat-cloud plat-cloud--b sos-cloud" aria-hidden="true"></div>
       <div class="sos-ground plat-ground" aria-hidden="true"></div>
       <div class="sos-panel">
         <button type="button" id="sos-close" class="sos-close" aria-label="Close rescue flow">✕</button>
@@ -536,8 +531,8 @@
         </nav>
         <button type="button" id="sos-skip" class="sos-skip btn ghost">Skip</button>
         <section class="sos-step sos-step-intro">
-          <h2 class="sos-title">CRAVING SOS</h2>
-          <p class="sos-sub">~3 minutes: breathe, play, remember why, check in.</p>
+          <h2 class="sos-title">BOSS: CRAVING</h2>
+          <p class="sos-sub">~3 min stage — breathe, focus, remember why, check in.</p>
           <button type="button" id="sos-intro-continue" class="btn full plat-sos-cta">Start rescue</button>
         </section>
         <section class="sos-step sos-step-breathing">
@@ -552,7 +547,7 @@
           <div id="sos-reasons-snippet" class="sos-reasons-snippet"></div>
         </section>
         <section class="sos-step sos-step-game">
-          <h2 class="sos-title">CATCH COINS</h2>
+          <h2 class="sos-title">CATCH SPARKS</h2>
           <div class="plat-hud sos-game-hud">
             <div><span class="l">SCORE</span><span class="v" id="sos-game-score">0</span></div>
             <div><span class="l">TIME</span><span class="v"><span id="sos-game-time">60</span>s</span></div>
@@ -584,6 +579,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/bootstrap.js?v=34"></script>
+  <script type="module" src="js/bootstrap.js?v=35"></script>
 </body>
 </html>

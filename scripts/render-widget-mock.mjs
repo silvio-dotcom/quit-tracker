@@ -189,10 +189,10 @@ function drawBlocks(ctx, x, y, bw, bh, pct) {
     const bx = x + i * (blockW + gap);
     ctx.fillStyle = '#000';
     ctx.fillRect(bx, y, blockW, bh);
-    ctx.fillStyle = i < filled ? '#c84c0c' : '#f8b800';
+    ctx.fillStyle = i < filled ? '#4b4580' : '#ff8a3d';
     ctx.fillRect(bx + 2 * S, y + 2 * S, blockW - 4 * S, bh - 4 * S);
     if (i < filled) {
-      ctx.fillStyle = '#7a2b00';
+      ctx.fillStyle = '#2ab89a';
       ctx.fillRect(bx + 2 * S, y + bh - 4 * S, blockW - 4 * S, 2 * S);
     }
   }
@@ -219,23 +219,23 @@ async function paint() {
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
-  ctx.fillStyle = '#5c94fc';
+  ctx.fillStyle = '#221d52';
   ctx.fillRect(0, 0, M.outW, M.outH);
   ctx.strokeStyle = '#000';
   ctx.lineWidth = 4 * S;
   ctx.strokeRect(2 * S, 2 * S, M.outW - 4 * S, M.outH - 4 * S);
 
   const groundH = 10 * S;
-  ctx.fillStyle = '#c84c0c';
+  ctx.fillStyle = '#120e2e';
   ctx.fillRect(4 * S, M.outH - groundH - 4 * S, M.outW - 8 * S, groundH);
-  ctx.fillStyle = '#000';
-  for (let gx = 4 * S; gx < M.outW - 4 * S; gx += 16 * S) ctx.fillRect(gx, M.outH - groundH - 4 * S, 2 * S, groundH);
+  ctx.fillStyle = '#3dffc8';
+  ctx.fillRect(4 * S, M.outH - groundH - 6 * S, M.outW - 8 * S, 2 * S);
 
   const pad = 10 * S;
   let y = pad + 6 * S;
   const logo = await loadImg(M.logoB64);
   if (logo) ctx.drawImage(logo, pad, y - 4 * S, 18 * S, 18 * S);
-  drawP2(ctx, 'SMOKE FREE', pad + 24 * S, y + 8 * S, 6 * S, '#f8b800', null);
+  drawP2(ctx, 'SMOKE FREE', pad + 24 * S, y + 8 * S, 6 * S, '#ff8a3d', null);
 
   if (!M.compact && M.showLevel) {
     const lvSize = 7 * S;
@@ -243,7 +243,7 @@ async function paint() {
     const lvW = measureP2(ctx, M.level, lvSize) + lvPadX * 2;
     const lvH = 14 * S;
     const lvX = M.outW - pad - lvW;
-    ctx.fillStyle = '#f8b800';
+    ctx.fillStyle = '#ff8a3d';
     ctx.fillRect(lvX, y - 2 * S, lvW, lvH);
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 2 * S;
@@ -261,14 +261,14 @@ async function paint() {
   const coinColBottom = labelBaseline + 6 * S;
 
   const sz = (M.compact ? 8 : 9) * S;
-  drawP2(ctx, M.smoke, pad, heroTop + sz, sz, '#fff', '#1f3c8c');
+  drawP2(ctx, M.smoke, pad, heroTop + sz, sz, '#ece8ff', '#120e2e');
   const moneyBaseline = heroTop + sz + 5 * S + (M.compact ? 7 : 8) * S;
-  drawP2(ctx, M.money, pad, moneyBaseline, (M.compact ? 7 : 8) * S, '#fce0a8', '#1f3c8c');
+  drawP2(ctx, M.money, pad, moneyBaseline, (M.compact ? 7 : 8) * S, '#ece8ff', '#2ab89a');
   const leftBottom = moneyBaseline + 4 * S;
 
   const curCoin = await loadImg(M.currentCoinB64);
   if (curCoin) ctx.drawImage(curCoin, coinCenterX - coinSize / 2, heroTop, coinSize, coinSize);
-  drawP2Centered(ctx, M.currentLabel, coinCenterX, labelBaseline, labelSize, '#f8b800', '#000');
+  drawP2Centered(ctx, M.currentLabel, coinCenterX, labelBaseline, labelSize, '#ff8a3d', '#000');
 
   const heroBottom = Math.max(leftBottom, coinColBottom);
 
@@ -290,7 +290,7 @@ async function paint() {
       }
       drawBlocks(ctx, pad, blockTop, M.outW - pad * 2, blockH, M.progress);
       if (nextCoin) ctx.drawImage(nextCoin, pad, sigRowTop, sigCoin, sigCoin);
-      drawP2(ctx, M.sigLine, pad + (sigCoin + 4 * S), sigBaseline, sigSize, '#fff', '#1f3c8c');
+      drawP2(ctx, M.sigLine, pad + (sigCoin + 4 * S), sigBaseline, sigSize, '#ece8ff', '#120e2e');
     } else {
       let blockTop = groundTop - blockH - 2 * S;
       const minBlockTop = coinColBottom + 18 * S;
@@ -304,13 +304,13 @@ async function paint() {
         throw new Error('wide layout overlap: sig row intersects hero/coin column');
       }
       if (nextCoin) ctx.drawImage(nextCoin, pad, sigRowTop, sigCoin, sigCoin);
-      drawP2(ctx, M.sigLine, pad + 22 * S, sigBaseline, sigSize, '#fff', '#1f3c8c');
+      drawP2(ctx, M.sigLine, pad + 22 * S, sigBaseline, sigSize, '#ece8ff', '#120e2e');
       drawBlocks(ctx, pad, blockTop, M.outW - pad * 2, blockH, M.progress);
     }
   }
 
   const px = ctx.getImageData(Math.floor(8 * S), Math.floor(8 * S), 1, 1).data;
-  if (px[2] < 200) throw new Error('sky pixel check failed');
+  if (px[0] > 90 || px[2] > 130) throw new Error('sky pixel check failed');
   window.__WIDGET_PAINT_OK__ = true;
 }
 
@@ -395,6 +395,6 @@ const previewSrc = path.join(out, 'v32-widget-4x2-45d.png');
 fs.mkdirSync(repoArtifacts, { recursive: true });
 fs.copyFileSync(previewSrc, path.join(drawable, 'widget_preview.png'));
 fs.copyFileSync(previewSrc, path.join(out, 'v32-widget-preview.png'));
-fs.copyFileSync(previewSrc, path.join(repoArtifacts, 'widget-v32-plataformas.png'));
+fs.copyFileSync(previewSrc, path.join(repoArtifacts, 'v35-widget.png'));
 assertPngNotBlank(path.join(drawable, 'widget_preview.png'));
-console.log('saved v32 widget mocks + widget_preview.png + artifacts/widget-v32-plataformas.png');
+console.log('saved widget mocks + widget_preview.png + artifacts/v35-widget.png');

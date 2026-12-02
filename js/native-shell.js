@@ -1,6 +1,6 @@
 import { isNativePlatform } from './platform.js';
 
-const SKY = '#5c94fc';
+const SKY = '#221d52';
 
 /** Pixel 9 Pro XL reference (412×915 CSS px): status bar + hole-punch ≈ 52dp, gesture nav ≈ 24dp. */
 export const NATIVE_FALLBACK_INSET_TOP_PX = 52;

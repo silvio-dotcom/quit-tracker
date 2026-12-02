@@ -5,8 +5,8 @@
       <stop offset="100%" stop-color="#0f1419"/>
     </linearGradient>
     <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22c55e"/>
-      <stop offset="100%" stop-color="#39e75f"/>
+      <stop offset="0%" stop-color="#ff8a3d"/>
+      <stop offset="100%" stop-color="#3dffc8"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
@@ -17,6 +17,6 @@
     <rect x="296" y="246" width="6" height="20" rx="2" fill="#0f1419"/>
     <rect x="306" y="246" width="6" height="20" rx="2" fill="#0f1419"/>
     <rect x="316" y="246" width="6" height="20" rx="2" fill="#0f1419"/>
-    <line x1="188" y1="188" x2="324" y2="324" stroke="#22c55e" stroke-width="22" stroke-linecap="round"/>
+    <line x1="188" y1="188" x2="324" y2="324" stroke="#3dffc8" stroke-width="22" stroke-linecap="round"/>
   </g>
 </svg>

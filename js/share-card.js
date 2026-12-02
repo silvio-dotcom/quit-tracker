@@ -15,7 +15,7 @@ const FRAME = 64;
 const INSET = 112;
 
 function drawFrame(ctx, w, h) {
-  ctx.fillStyle = '#5c94fc';
+  ctx.fillStyle = '#221d52';
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = '#000';
   ctx.lineWidth = 16;
@@ -24,9 +24,9 @@ function drawFrame(ctx, w, h) {
   const iy = INSET;
   const iw = w - INSET * 2;
   const ih = h - INSET * 2;
-  ctx.fillStyle = '#fce0a8';
+  ctx.fillStyle = '#ece8ff';
   ctx.fillRect(ix, iy, iw, ih);
-  ctx.strokeStyle = '#c84c0c';
+  ctx.strokeStyle = '#ff8a3d';
   ctx.lineWidth = 12;
   ctx.strokeRect(ix + 8, iy + 8, iw - 16, ih - 16);
   return { ix, iy, iw, ih };
@@ -91,14 +91,14 @@ export function buildShareCardRenderData(state, now = Date.now(), kind = 'progre
 }
 
 function drawStatBrick(ctx, x, y, w, h, kicker, value) {
-  ctx.fillStyle = '#fff8e8';
+  ctx.fillStyle = '#4b4580';
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = '#000';
   ctx.lineWidth = 6;
   ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
   ctx.textAlign = 'left';
   ctx.font = '600 22px "Pixelify Sans", system-ui, sans-serif';
-  ctx.fillStyle = '#7a2b00';
+  ctx.fillStyle = '#3dffc8';
   ctx.fillText(kicker, x + 14, y + 36);
   ctx.font = '22px "Press Start 2P", monospace';
   ctx.fillStyle = '#111';
@@ -108,7 +108,7 @@ function drawStatBrick(ctx, x, y, w, h, kicker, value) {
 
 function drawWordmark(ctx, cx, bottomY) {
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#1f3c8c';
+  ctx.fillStyle = '#120e2e';
   ctx.font = '18px "Press Start 2P", monospace';
   ctx.fillText('Quit Tracker', cx, bottomY);
   ctx.textAlign = 'left';
@@ -131,21 +131,21 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
 
   if (kind === 'progress') {
     ctx.font = '52px "Press Start 2P", monospace';
-    ctx.fillStyle = '#c84c0c';
+    ctx.fillStyle = '#ff8a3d';
     ctx.fillText(meta.headline, cx, iy + 120);
     ctx.font = '32px "Press Start 2P", monospace';
-    ctx.fillStyle = '#1f3c8c';
+    ctx.fillStyle = '#120e2e';
     ctx.fillText(meta.subhead, cx, iy + 175);
   } else {
     ctx.font = '120px "Pixelify Sans", system-ui, sans-serif';
     ctx.fillStyle = '#111';
     ctx.fillText(meta.accentIcon || '⭐', cx, iy + 130);
     ctx.font = '36px "Press Start 2P", monospace';
-    ctx.fillStyle = '#c84c0c';
+    ctx.fillStyle = '#ff8a3d';
     const head = meta.headline.length > 16 ? `${meta.headline.slice(0, 15)}…` : meta.headline;
     ctx.fillText(head, cx, iy + 200);
     ctx.font = '600 28px "Pixelify Sans", system-ui, sans-serif';
-    ctx.fillStyle = '#7a2b00';
+    ctx.fillStyle = '#2ab89a';
     ctx.fillText(meta.subhead, cx, iy + 248);
   }
 
