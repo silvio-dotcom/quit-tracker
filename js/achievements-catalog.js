@@ -83,6 +83,27 @@ export const TIMEBACK_SPECS = [
 ];
 
 /** Cravings beaten — not scaled to profile. */
+export const MISSION_ACHIEVEMENTS = [
+  {
+    id: 'mission-streak-7',
+    category: 'mission',
+    icon: '📅',
+    title: '7-day mission streak',
+    desc: 'Seven daily missions in a row.',
+    count: 7,
+    kind: 'streak',
+  },
+  {
+    id: 'mission-total-30',
+    category: 'mission',
+    icon: '⭐',
+    title: '30 missions done',
+    desc: 'Thirty daily missions completed.',
+    count: 30,
+    kind: 'total',
+  },
+];
+
 export const CRAVING_ACHIEVEMENTS = [
   {
     id: 'craving-first',
@@ -117,5 +138,6 @@ export function allBadgeTemplateIds() {
     ...MONEY_SPECS.map((a) => a.id),
     ...TIMEBACK_SPECS.map((a) => a.id),
     ...CRAVING_ACHIEVEMENTS.map((a) => a.id),
+    ...MISSION_ACHIEVEMENTS.map((a) => a.id),
   ];
 }

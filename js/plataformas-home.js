@@ -15,7 +15,6 @@ import { healthProgress } from './stats.js';
 import { htmlPixelDias, htmlPixelifyWord, padDaysHud } from './plataformas-text.js';
 import { renderPixelCoin } from './chip-art.js';
 import { cravingsBeatenCount } from './journal.js';
-import { formatStreakSinceSlipLine } from './journal.js';
 
 const MS_D = 24 * 60 * 60 * 1000;
 const PATH_BLOCKS = 14;
@@ -180,11 +179,9 @@ export function renderPlataformasBrickStats(state, now = Date.now()) {
   if (rankEl) rankEl.textContent = rank.name;
 }
 
-export function renderPlataformasCravingHud(state, now = Date.now()) {
+export function renderPlataformasCravingHud(state) {
   const el = $('#plat-craving-wins');
   if (el) el.textContent = String(cravingsBeatenCount(state));
-  const slip = $('#plat-slip-streak');
-  if (slip) slip.textContent = formatStreakSinceSlipLine(state, now);
 }
 
 export function renderPlataformasHome(state, now = Date.now()) {
@@ -193,7 +190,7 @@ export function renderPlataformasHome(state, now = Date.now()) {
   renderPlataformasStage(state, now);
   renderChipPathBlocks(state, now);
   renderPlataformasBrickStats(state, now);
-  renderPlataformasCravingHud(state, now);
+  renderPlataformasCravingHud(state);
   renderPlataformasHealthSign(state, now);
   renderPlataformasPipeRank(state, now);
 }

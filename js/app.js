@@ -44,6 +44,15 @@ import { syncAchievementUnlocks, unlockedAchievements } from './achievements.js'
 import { toDatetimeLocalValue, datetimeLocalNow, quitDateFromDatetimeLocal } from './datetime.js';
 import { initInstallUi, updateInstallUi } from './install.js';
 import { renderPlataformasHome } from './plataformas-home.js';
+import { renderInsightsScreen } from './insights-ui.js';
+import {
+  bindHomeV33Ui,
+  renderDailyMissionCard,
+  renderMoneyGoalCard,
+  openSetupGoalModal,
+} from './home-v33-ui.js';
+import { syncSmartReminders, normalizeReminders, defaultReminders } from './reminders.js';
+import { goalProgress, markGoalReached } from './money-goal.js';
 import {
   getCurrentRank,
   getNextRank,
@@ -77,14 +86,20 @@ function setWidth(sel, width) {
 function persist() {
   saveState(state);
   refreshMilestoneSchedules(state).catch(() => {});
+  syncSmartReminders(state).catch(() => {});
 }
 
 function showView(name) {
   $$('[data-view]').forEach((el) => el.classList.toggle('hidden', el.dataset.view !== name));
-  $$('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === name));
+  if (name === 'insights') {
+    $$('.nav-btn').forEach((btn) => btn.classList.remove('active'));
+  } else {
+    $$('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === name));
+  }
   if (name === 'rank') renderRank();
   if (name === 'badges') renderBadges();
   if (name === 'more') renderMore();
+  if (name === 'insights') renderInsightsScreen(state);
   updateInstallUi();
 }
 
@@ -262,8 +277,23 @@ function renderDashboard() {
   if (chipAnim) window.__QT_CHIP_ANIM__ = false;
   renderHeroChip(state, now, chipAnim);
   renderPlataformasHome(state, now);
+  renderDailyMissionCard(state, now);
+  renderMoneyGoalCard(state, now);
+  maybeCelebrateGoal(now);
   renderHomeLevel(now);
   checkNewRanks(now);
+}
+
+let lastCelebratedGoalId = null;
+
+function maybeCelebrateGoal(now = Date.now()) {
+  const prog = goalProgress(state, now, (n) => formatMoney(n, state.profile.currency, CURRENCIES));
+  if (!prog?.reached || !prog.id) return;
+  if (lastCelebratedGoalId === prog.id) return;
+  lastCelebratedGoalId = prog.id;
+  setText('#goal-reached-title', `${prog.emoji} ${prog.title}`);
+  setText('#goal-reached-body', `You saved ${prog.targetLabel}!`);
+  openModal('modal-goal-reached');
 }
 
 function renderRank() {
@@ -367,6 +397,16 @@ function renderMore() {
   const toggle = $('#toggle-milestone-alerts');
   if (toggle) toggle.checked = Boolean(state.milestoneAlertsEnabled);
   setText('#milestone-alerts-help', MILESTONE_ALERTS_HELP);
+  if (!state.reminders) state.reminders = defaultReminders();
+  const r = normalizeReminders(state.reminders);
+  state.reminders = r;
+  $('#toggle-reminder-mission') && ($('#toggle-reminder-mission').checked = r.dailyMission.enabled);
+  $('#toggle-reminder-checkin') && ($('#toggle-reminder-checkin').checked = r.dailyCheckIn.enabled);
+  $('#toggle-reminder-risky') && ($('#toggle-reminder-risky').checked = r.riskyTime.enabled);
+  const mt = $('#reminder-mission-time');
+  const ct = $('#reminder-checkin-time');
+  if (mt) mt.value = r.dailyMission.time;
+  if (ct) ct.value = r.dailyCheckIn.time;
 }
 
 function openSetupWizard() {
@@ -436,6 +476,46 @@ function bindEvents() {
     onAfter: () => renderDashboard(),
   });
   bindReasonsUi({ getState: () => state, persist, toast });
+  bindHomeV33Ui({
+    getState: () => state,
+    persist,
+    toast,
+    uid,
+    openModal,
+    onDashboard: () => renderDashboard(),
+    showInsights: () => {
+      renderInsightsScreen(state);
+      showView('insights');
+    },
+  });
+  $('#btn-insights-back')?.addEventListener('click', () => showView('home'));
+  $('#btn-goal-setup-more')?.addEventListener('click', () => {
+    openSetupGoalModal(state);
+    openModal('modal-goal-setup');
+  });
+  $('#btn-goal-reached-next')?.addEventListener('click', () => {
+    markGoalReached(state);
+    persist();
+    closeModal('modal-goal-reached');
+    openSetupGoalModal(state);
+    openModal('modal-goal-setup');
+    renderDashboard();
+  });
+  const applyReminders = () => {
+    if (!state.reminders) state.reminders = defaultReminders();
+    state.reminders.dailyMission.enabled = Boolean($('#toggle-reminder-mission')?.checked);
+    state.reminders.dailyCheckIn.enabled = Boolean($('#toggle-reminder-checkin')?.checked);
+    state.reminders.riskyTime.enabled = Boolean($('#toggle-reminder-risky')?.checked);
+    state.reminders.dailyMission.time = $('#reminder-mission-time')?.value || '09:00';
+    state.reminders.dailyCheckIn.time = $('#reminder-checkin-time')?.value || '20:00';
+    persist();
+    renderMore();
+  };
+  $('#toggle-reminder-mission')?.addEventListener('change', applyReminders);
+  $('#toggle-reminder-checkin')?.addEventListener('change', applyReminders);
+  $('#toggle-reminder-risky')?.addEventListener('change', applyReminders);
+  $('#reminder-mission-time')?.addEventListener('change', applyReminders);
+  $('#reminder-checkin-time')?.addEventListener('change', applyReminders);
   $('#toggle-weekly-backup')?.addEventListener('change', (e) => {
     state.weeklyBackupReminder = e.target.checked;
     persist();

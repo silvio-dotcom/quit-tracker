@@ -2,12 +2,16 @@ import { STORAGE_KEY, defaultState } from './constants.js';
 import { migrateSeenAchievementIds, migrateAchievementUnlocks } from './achievements.js';
 import { syncWidgetSnapshot } from './widget-sync.js';
 import { normalizeReasons, normalizeCravings, normalizeSlips } from './journal.js';
+import { normalizeMissionLog, computeMissionStreak } from './missions.js';
+import { normalizeCheckIns } from './daily-checkin.js';
+import { normalizeReminders } from './reminders.js';
+import { normalizeMoneyGoal } from './money-goal.js';
 
 export function normalizeState(parsed) {
   const base = defaultState();
   if (!parsed || typeof parsed !== 'object') return base;
   const { personalBestStreak: _drop, ...legacy } = parsed;
-  return {
+  const out = {
     ...base,
     ...legacy,
     profile: { ...base.profile, ...(parsed.profile || {}) },
@@ -28,7 +32,15 @@ export function normalizeState(parsed) {
     weeklyBackupReminder: Boolean(parsed.weeklyBackupReminder),
     lastBackupAt: parsed.lastBackupAt || null,
     lastBackupReminderAt: parsed.lastBackupReminderAt || null,
+    dailyCheckIns: normalizeCheckIns(parsed.dailyCheckIns),
+    missionLog: normalizeMissionLog(parsed.missionLog),
+    missionStreak: 0,
+    reminders: normalizeReminders(parsed.reminders),
+    moneyGoal: normalizeMoneyGoal({ moneyGoal: parsed.moneyGoal }),
+    v33Migration: Boolean(parsed.v33Migration),
   };
+  out.missionStreak = computeMissionStreak(out);
+  return out;
 }
 
 export function loadState() {
