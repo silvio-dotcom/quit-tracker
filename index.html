@@ -270,15 +270,15 @@
 
         <h2 class="section-title">Accessibility</h2>
         <div class="card form-card a11y-card">
-          <label for="settings-reduce-motion">Reduce motion</label>
-          <select id="settings-reduce-motion" class="full">
-            <option value="system">Use system setting</option>
-            <option value="on">Always reduce motion</option>
-            <option value="off">Allow motion</option>
-          </select>
-          <label class="toggle-row toggle-row--backup">
+          <p class="plat-field-label">Reduce motion</p>
+          <div class="plat-segmented" id="reduce-motion-segments" role="group" aria-label="Reduce motion">
+            <button type="button" data-reduce-value="system" class="active">System</button>
+            <button type="button" data-reduce-value="on">On</button>
+            <button type="button" data-reduce-value="off">Off</button>
+          </div>
+          <label class="toggle-row toggle-row--backup plat-toggle">
             <span>Larger text (+15%)</span>
-            <input type="checkbox" id="toggle-a11y-large-text" />
+            <input type="checkbox" id="toggle-a11y-large-text" aria-label="Larger text" />
           </label>
           <p class="muted small a11y-help">Turns off confetti, coin spin, cloud drift, and shortens SOS animations.</p>
         </div>
@@ -292,19 +292,19 @@
 
         <h2 class="section-title">Smart reminders</h2>
         <div class="card form-card reminders-card">
-          <label class="toggle-row toggle-row--backup">
+          <label class="toggle-row toggle-row--backup plat-toggle">
             <span>Daily mission reminder</span>
-            <input type="checkbox" id="toggle-reminder-mission" />
+            <input type="checkbox" id="toggle-reminder-mission" aria-label="Daily mission reminder" />
           </label>
-          <label class="reminder-time-row">Time<input type="time" id="reminder-mission-time" value="09:00" /></label>
-          <label class="toggle-row toggle-row--backup">
+          <label class="reminder-time-row"><span>Time</span><input type="time" id="reminder-mission-time" value="09:00" aria-label="Mission reminder time" /></label>
+          <label class="toggle-row toggle-row--backup plat-toggle">
             <span>Daily check-in (evening)</span>
-            <input type="checkbox" id="toggle-reminder-checkin" />
+            <input type="checkbox" id="toggle-reminder-checkin" aria-label="Daily check-in reminder" />
           </label>
-          <label class="reminder-time-row">Time<input type="time" id="reminder-checkin-time" value="20:00" /></label>
-          <label class="toggle-row toggle-row--backup">
+          <label class="reminder-time-row"><span>Time</span><input type="time" id="reminder-checkin-time" value="20:00" aria-label="Check-in reminder time" /></label>
+          <label class="toggle-row toggle-row--backup plat-toggle">
             <span>Risky-time heads-up (after 5+ craving logs)</span>
-            <input type="checkbox" id="toggle-reminder-risky" />
+            <input type="checkbox" id="toggle-reminder-risky" aria-label="Risky time reminder" />
           </label>
           <p class="muted small backup-desc">Uses local notifications on Android when permission is granted.</p>
         </div>

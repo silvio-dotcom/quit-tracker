@@ -7,7 +7,7 @@ import {
   shouldShowWeeklyBackupReminder,
   markWeeklyBackupReminderShown,
 } from './backup.js';
-import { bindSosFlow, handleSosDeepLink } from './sos-flow.js';
+import { bindSosFlow, handleSosDeepLink, closeSosIfOpen } from './sos-flow.js';
 import { bindSlipUi } from './slip-ui.js';
 import { bindReasonsUi, renderReasonsEditor } from './reasons-ui.js';
 import { formatStreakSinceSlipLine, formatStreakSinceSlipShort } from './journal.js';
@@ -120,6 +120,7 @@ function closeModal(id) {
 }
 
 function closeTopModal() {
+  if (closeSosIfOpen()) return true;
   const open = document.querySelector('.modal.open');
   if (!open) return false;
   open.classList.remove('open');
@@ -416,11 +417,10 @@ function renderMore() {
   if (ct) ct.value = r.dailyCheckIn.time;
   const buddy = $('#settings-buddy-name');
   if (buddy) buddy.value = state.buddyName || '';
-  const reduceSel = $('#settings-reduce-motion');
-  if (reduceSel) {
-    const v = state.a11y?.reduceMotion;
-    reduceSel.value = v === true ? 'on' : v === false ? 'off' : 'system';
-  }
+  const reduceVal = state.a11y?.reduceMotion === true ? 'on' : state.a11y?.reduceMotion === false ? 'off' : 'system';
+  $$('#reduce-motion-segments [data-reduce-value]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.reduceValue === reduceVal);
+  });
   const large = $('#toggle-a11y-large-text');
   if (large) large.checked = Boolean(state.a11y?.largeText);
 }
@@ -589,11 +589,14 @@ function bindEvents() {
     state.buddyName = e.target.value.trim().slice(0, 40);
     persist();
   });
-  $('#settings-reduce-motion')?.addEventListener('change', (e) => {
+  $('#reduce-motion-segments')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-reduce-value]');
+    if (!btn) return;
     if (!state.a11y) state.a11y = { reduceMotion: null, largerText: false };
-    const v = e.target.value;
+    const v = btn.dataset.reduceValue;
     state.a11y.reduceMotion = v === 'on' ? true : v === 'off' ? false : null;
     persist();
+    renderMore();
     renderDashboard();
   });
   $('#toggle-a11y-large-text')?.addEventListener('change', (e) => {

@@ -70,6 +70,13 @@ function hideOverlay() {
   }
 }
 
+export function closeSosIfOpen() {
+  const el = $('#sos-overlay');
+  if (!el?.classList.contains('open')) return false;
+  hideOverlay();
+  return true;
+}
+
 function setStep(name) {
   $('#sos-overlay')?.setAttribute('data-step', name);
   updateStepper(name);

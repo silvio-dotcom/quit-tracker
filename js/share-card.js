@@ -11,23 +11,31 @@ import { shareImageNative } from './share-native.js';
 export const SHARE_CARD_W = 1080;
 export const SHARE_CARD_H = 1350;
 
-function pixelFrame(ctx, x, y, w, h) {
+const FRAME = 64;
+const INSET = 112;
+
+function drawFrame(ctx, w, h) {
   ctx.fillStyle = '#5c94fc';
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = '#000000';
-  ctx.lineWidth = 14;
-  ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 16;
+  ctx.strokeRect(FRAME / 2, FRAME / 2, w - FRAME, h - FRAME);
+  const ix = INSET;
+  const iy = INSET;
+  const iw = w - INSET * 2;
+  const ih = h - INSET * 2;
   ctx.fillStyle = '#fce0a8';
-  ctx.fillRect(x + 28, y + 28, w - 56, h - 56);
+  ctx.fillRect(ix, iy, iw, ih);
   ctx.strokeStyle = '#c84c0c';
-  ctx.lineWidth = 10;
-  ctx.strokeRect(x + 38, y + 38, w - 76, h - 76);
+  ctx.lineWidth = 12;
+  ctx.strokeRect(ix + 8, iy + 8, iw - 16, ih - 16);
+  return { ix, iy, iw, ih };
 }
 
 async function loadPixelFont() {
   try {
-    await document.fonts.load('18px "Press Start 2P"');
-    await document.fonts.load('600 24px "Pixelify Sans"');
+    await document.fonts.load('24px "Press Start 2P"');
+    await document.fonts.load('600 28px "Pixelify Sans"');
   } catch {
     /* fallback */
   }
@@ -76,38 +84,34 @@ export function buildShareCardRenderData(state, now = Date.now(), kind = 'progre
     base.accentIcon = extra.emoji || '🎁';
     return base;
   }
-  base.headline = 'Smoke-free';
-  base.subhead = formatTimeBack(cigs).replace(' of life back', ' time back');
+  base.headline = `${days} DAYS`;
+  base.subhead = 'SMOKE-FREE';
   base.accentIcon = rank.icon;
   return base;
 }
 
-function drawWordmark(ctx, w, h) {
-  ctx.fillStyle = '#1f3c8c';
-  ctx.font = '20px "Press Start 2P", monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('Quit Tracker', w / 2, h - 54);
+function drawStatBrick(ctx, x, y, w, h, kicker, value) {
+  ctx.fillStyle = '#fff8e8';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
   ctx.textAlign = 'left';
+  ctx.font = '600 22px "Pixelify Sans", system-ui, sans-serif';
+  ctx.fillStyle = '#7a2b00';
+  ctx.fillText(kicker, x + 14, y + 36);
+  ctx.font = '22px "Press Start 2P", monospace';
+  ctx.fillStyle = '#111';
+  const val = value.length > 14 ? `${value.slice(0, 13)}…` : value;
+  ctx.fillText(val, x + 14, y + 78);
 }
 
-function drawStatsBlock(ctx, state, now, yStart = 520) {
-  const cur = state.profile.currency || 'USD';
-  const cigs = cigarettesAvoided(state, now);
-  const money = formatMoney(moneySaved(state, now), cur, CURRENCIES);
-  const ms = msSinceQuit(state.profile, now);
-  const dur = formatDuration(ms).label;
-  const lines = [
-    `Smoke-free: ${dur.length > 28 ? dur.slice(0, 28) : dur}`,
-    `Cigs avoided: ${cigs.toLocaleString('en-US')}`,
-    `Money saved: ${money}`,
-  ];
-  ctx.font = '600 28px "Pixelify Sans", system-ui, sans-serif';
-  ctx.fillStyle = '#111';
-  let y = yStart;
-  for (const line of lines) {
-    ctx.fillText(line, 80, y);
-    y += 52;
-  }
+function drawWordmark(ctx, cx, bottomY) {
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#1f3c8c';
+  ctx.font = '18px "Press Start 2P", monospace';
+  ctx.fillText('Quit Tracker', cx, bottomY);
+  ctx.textAlign = 'left';
 }
 
 export async function renderShareCardPng(state, now = Date.now(), kind = 'progress', extra = {}) {
@@ -120,42 +124,60 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
   const H = SHARE_CARD_H;
 
   await loadPixelFont();
-  ctx.fillStyle = '#5c94fc';
-  ctx.fillRect(0, 0, W, H);
-  pixelFrame(ctx, 48, 48, W - 96, H - 96);
+  const { ix, iy, iw, ih } = drawFrame(ctx, W, H);
+  const cx = ix + iw / 2;
 
-  ctx.fillStyle = '#1f3c8c';
-  ctx.font = '32px "Press Start 2P", monospace';
-  ctx.fillText('SMOKE FREE', 80, 140);
-  ctx.font = '600 26px "Pixelify Sans", system-ui, sans-serif';
-  ctx.fillStyle = '#7a2b00';
-  ctx.fillText(meta.subhead, 80, 182);
+  ctx.textAlign = 'center';
 
-  ctx.font = '44px "Press Start 2P", monospace';
-  ctx.fillStyle = '#c84c0c';
-  const head = meta.headline.length > 18 ? `${meta.headline.slice(0, 18)}…` : meta.headline;
-  ctx.fillText(head, 80, 280);
-
-  ctx.font = '120px "Pixelify Sans", system-ui, sans-serif';
-  ctx.fillStyle = '#111';
-  const icon = meta.accentIcon || '⭐';
-  ctx.fillText(icon, W - 200, 300);
-
-  if (kind === 'progress' && state.profile?.quitDate) {
-    const chip = highestEarnedChip(state, now);
-    if (chip) {
-      await drawChipOnCanvas(ctx, chip.tier, W - 220, 360, 140);
-    }
+  if (kind === 'progress') {
+    ctx.font = '52px "Press Start 2P", monospace';
+    ctx.fillStyle = '#c84c0c';
+    ctx.fillText(meta.headline, cx, iy + 120);
+    ctx.font = '32px "Press Start 2P", monospace';
+    ctx.fillStyle = '#1f3c8c';
+    ctx.fillText(meta.subhead, cx, iy + 175);
+  } else {
+    ctx.font = '120px "Pixelify Sans", system-ui, sans-serif';
+    ctx.fillStyle = '#111';
+    ctx.fillText(meta.accentIcon || '⭐', cx, iy + 130);
+    ctx.font = '36px "Press Start 2P", monospace';
+    ctx.fillStyle = '#c84c0c';
+    const head = meta.headline.length > 16 ? `${meta.headline.slice(0, 15)}…` : meta.headline;
+    ctx.fillText(head, cx, iy + 200);
+    ctx.font = '600 28px "Pixelify Sans", system-ui, sans-serif';
+    ctx.fillStyle = '#7a2b00';
+    ctx.fillText(meta.subhead, cx, iy + 248);
   }
 
-  drawStatsBlock(ctx, state, now);
+  const cur = state.profile?.currency || 'USD';
+  const cigs = cigarettesAvoided(state, now);
+  const money = formatMoney(moneySaved(state, now), cur, CURRENCIES);
+  const timeBack = formatTimeBack(cigs).replace(' of life back', '');
+  const brickY = iy + 290;
+  const gap = 16;
+  const brickW = (iw - gap * 2 - 32) / 3;
+  const brickH = 110;
+  const bx = ix + 16;
+  drawStatBrick(ctx, bx, brickY, brickW, brickH, 'CIGS AVOIDED', cigs.toLocaleString('en-US'));
+  drawStatBrick(ctx, bx + brickW + gap, brickY, brickW, brickH, 'MONEY SAVED', money);
+  drawStatBrick(ctx, bx + (brickW + gap) * 2, brickY, brickW, brickH, 'TIME BACK', timeBack);
+
+  const artY = brickY + brickH + 56;
+  const chip = kind === 'progress' ? highestEarnedChip(state, now) : null;
+  if (chip) {
+    await drawChipOnCanvas(ctx, chip.tier, cx - 90, artY, 180);
+  } else {
+    ctx.font = '100px "Pixelify Sans", system-ui, sans-serif';
+    ctx.fillText(meta.accentIcon || getCurrentRank(rankMetrics(state, now)).icon, cx, artY + 100);
+  }
 
   if (kind === 'rank') {
-    ctx.font = '600 30px "Pixelify Sans", system-ui, sans-serif';
-    ctx.fillText(`Rank: ${meta.rankName}`, 80, 720);
+    ctx.font = '600 26px "Pixelify Sans", system-ui, sans-serif';
+    ctx.fillStyle = '#111';
+    ctx.fillText(`Current rank: ${meta.rankName}`, cx, artY + 220);
   }
 
-  drawWordmark(ctx, W, H);
+  drawWordmark(ctx, cx, iy + ih - 48);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -178,7 +200,7 @@ export function shareMessageForKind(state, now, kind, extra) {
     return `I reached rank ${rank.name} in Quit Tracker!`;
   }
   if (kind === 'goal') {
-    return `I hit my reward goal “${extra.title || 'reward'}” with savings from not smoking — Quit Tracker`;
+    return `I hit my reward goal "${extra.title || 'reward'}" with savings from not smoking — Quit Tracker`;
   }
   return buildShareMessage(state, now);
 }

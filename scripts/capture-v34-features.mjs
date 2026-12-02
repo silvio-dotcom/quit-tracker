@@ -72,7 +72,7 @@ const ctx = await browser.newContext({ viewport: VP, isMobile: true, locale: 'en
 const page = await ctx.newPage();
 await load(page, seed);
 
-await page.evaluate(() => window.scrollTo(0, 240));
+await page.evaluate(() => window.scrollTo(0, 320));
 await page.waitForTimeout(200);
 await page.screenshot({ path: path.join(out, 'v34-home-scroll.png'), fullPage: false });
 
