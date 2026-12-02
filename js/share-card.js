@@ -3,7 +3,7 @@ import { getCurrentRank, rankMetrics } from './ranks.js';
 import { CURRENCIES } from './constants.js';
 import { buildShareMessage, formatTimeBack } from './share-message.js';
 import { isNativePlatform } from './platform.js';
-import { highestEarnedChip, nextChipTarget } from './chips.js';
+import { highestEarnedChip, nextChipTarget, chipStatuses } from './chips.js';
 import { drawChipOnCanvas } from './chip-art.js';
 import { badgeDisplayTitle } from './achievements.js';
 import { getNextHealthMilestone, formatCountdownLong } from './next-up.js';
@@ -17,9 +17,28 @@ export const SHARE_CARD_H = 1350;
 export const SHARE_APP_NAME = 'Quit Tracker';
 export const SHARE_THEME_NAME = 'Quit Quest Arcade';
 
-const FRAME = 64;
-const INSET = 112;
+const FRAME = 56;
+const INSET = 88;
 const PANEL_CREAM = '#fff6e0';
+
+function drawTextCenteredWrapped(ctx, text, cx, y, maxWidth, lineHeight) {
+  ctx.textAlign = 'center';
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const trial = line ? `${line} ${word}` : word;
+    if (ctx.measureText(trial).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = trial;
+    }
+  }
+  if (line) lines.push(line);
+  lines.forEach((ln, i) => ctx.fillText(ln, cx, y + i * lineHeight));
+  return lines.length * lineHeight;
+}
 
 function drawStarfield(ctx, x, y, w, h, dense = false) {
   const dots = dense
@@ -202,7 +221,7 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
   await loadPixelFont();
   const { ix, iy, iw, ih } = drawFrame(ctx, W, H);
   const cx = ix + iw / 2;
-  const footerTop = iy + ih - 96;
+  const footerTop = iy + ih - 84;
 
   ctx.textAlign = 'center';
 
@@ -237,8 +256,8 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
 
   const rank = getCurrentRank(rankMetrics(state, now));
   const lvl = xpLevelProgress(state, now);
-  const artY = iy + (kind === 'progress' ? 200 : 268);
-  const sigilSize = 260;
+  const artY = iy + (kind === 'progress' ? 188 : 248);
+  const sigilSize = 232;
   const chip = kind === 'progress' ? highestEarnedChip(state, now) : null;
   if (chip) {
     await drawChipOnCanvas(ctx, chip.tier, cx - sigilSize * 0.48, artY, sigilSize);
@@ -268,30 +287,75 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
   const nextChip = nextChipTarget(state, now);
   const chipPct = nextChip ? Math.round(nextChip.progress) : 100;
   const chipLabel = nextChip ? `Next sigil: ${nextChip.tier.label}` : 'All sigils earned';
-  const barY = brickY + brickH + 28;
-  if (barY + 80 < footerTop) {
-    drawProgressBar(ctx, ix + 24, barY, iw - 48, chipLabel, chipPct);
+  const barY = brickY + brickH + 20;
+  const textMax = iw - 64;
+  if (barY + 70 < footerTop) {
+    drawProgressBar(ctx, ix + 32, barY, iw - 64, chipLabel, chipPct);
   }
 
   const health = getNextHealthMilestone(state, now);
-  ctx.font = '600 24px "Pixelify Sans", system-ui, sans-serif';
+  ctx.font = '600 22px "Pixelify Sans", system-ui, sans-serif';
   ctx.fillStyle = '#2ab89a';
-  const healthY = barY + 64;
-  if (healthY < footerTop) {
+  let contentY = barY + 52;
+  if (contentY < footerTop - 40) {
     if (health && health.remainingMs > 0) {
       const eta = formatCountdownLong(health.remainingMs);
-      ctx.fillText(`Health boost next: ${health.title} (${eta})`, cx, healthY);
+      const used = drawTextCenteredWrapped(
+        ctx,
+        `Health boost: ${health.title}`,
+        cx,
+        contentY,
+        textMax,
+        28
+      );
+      contentY += used + 4;
+      drawTextCenteredWrapped(ctx, `Unlocks in ${eta}`, cx, contentY, textMax, 28);
+      contentY += 32;
     } else if (health) {
-      ctx.fillText(`Health boost next: ${health.title} (soon)`, cx, healthY);
+      drawTextCenteredWrapped(ctx, `Health boost next: ${health.title} (soon)`, cx, contentY, textMax, 28);
+      contentY += 32;
     } else {
-      ctx.fillText('Health boost: first-year milestones complete', cx, healthY);
+      drawTextCenteredWrapped(ctx, 'Health boost: first-year milestones complete', cx, contentY, textMax, 28);
+      contentY += 32;
     }
   }
 
-  if (kind === 'rank' && healthY + 36 < footerTop) {
-    ctx.font = '600 26px "Pixelify Sans", system-ui, sans-serif';
+  const rowY = Math.min(contentY + 24, footerTop - 100);
+  if (rowY > barY + 100 && rowY + 72 < footerTop) {
+    const earned = chipStatuses(state, now).filter((s) => s.earned);
+    const recent = earned.slice(-3);
+    const next = nextChipTarget(state, now);
+    const mini = 64;
+    const gap = 20;
+    const labelLift = 14;
+    let rowW = recent.length * (mini + gap) - gap;
+    if (next) rowW += gap + mini + 100;
+    let x = cx - rowW / 2;
+    ctx.font = '600 16px "Pixelify Sans", system-ui, sans-serif';
+    ctx.fillStyle = '#4b4580';
+    ctx.textAlign = 'left';
+    if (recent.length) {
+      ctx.fillText('Earned sigils', x, rowY - labelLift);
+      for (const s of recent) {
+        await drawChipOnCanvas(ctx, s.tier, x, rowY, mini);
+        x += mini + gap;
+      }
+    }
+    if (next) {
+      x += 8;
+      ctx.fillText('NEXT STAGE', x, rowY - labelLift);
+      await drawChipOnCanvas(ctx, next.tier, x + 4, rowY, mini);
+      ctx.font = '14px "Press Start 2P", monospace';
+      ctx.fillStyle = '#120e2e';
+      ctx.fillText(next.tier.label, x, rowY + mini + 18);
+    }
+    ctx.textAlign = 'center';
+  }
+
+  if (kind === 'rank') {
+    ctx.font = '600 24px "Pixelify Sans", system-ui, sans-serif';
     ctx.fillStyle = '#ff8a3d';
-    ctx.fillText(`Rank up: ${meta.rankName}`, cx, healthY + 36);
+    ctx.fillText(`Rank up: ${meta.rankName}`, cx, footerTop - 12);
   }
 
   drawFooterBand(ctx, ix, iy, iw, ih);
