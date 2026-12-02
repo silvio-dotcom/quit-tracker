@@ -605,13 +605,9 @@ body.plat-world .brand h1 {
   letter-spacing: 0.01em;
 }
 
+/* Pixelify ONLY on the giant home day counter */
 body.plat-world .plat-hero .n,
-body.plat-world .plat-hero .d,
-body.plat-world .plat-hud .v,
-body.plat-world .plat-brick .v:not(.px),
-body.plat-world .counter-val,
-body.plat-world .counter-unit,
-body.plat-world .badge-title-lg {
+body.plat-world .counter-val.hero-days {
   font-family: var(--plat-display, var(--pixel-display));
   letter-spacing: 0.02em;
 }

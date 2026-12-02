@@ -3,10 +3,14 @@ import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
+import { fileURLToPath } from 'url';
 
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = process.env.QT_ARTIFACTS_DIR || '/opt/cursor/artifacts';
 const DPR = 2;
-const BEFORE_HEAD = '183e0fe';
+const BEFORE_HEAD = (process.env.QT_BEFORE_HEAD || '183e0fe').slice(0, 7);
+const AFTER_HEAD =
+  process.env.QT_AFTER_HEAD || execSync('git rev-parse --short HEAD', { cwd: repo }).toString().trim();
 
 async function buildSideBySideCrops(beforePrefix, afterPrefix, artifactDir) {
   const pairs = [
@@ -14,13 +18,19 @@ async function buildSideBySideCrops(beforePrefix, afterPrefix, artifactDir) {
       outName: 'font-compare-home',
       before: `${beforePrefix}-home.png`,
       after: `${afterPrefix}-home.png`,
-      css: { left: 0, top: 0, width: 412, height: 240 },
+      css: { left: 0, top: 0, width: 412, height: 458 },
+    },
+    {
+      outName: 'font-compare-rank',
+      before: `${beforePrefix}-stats-rank.png`,
+      after: `${afterPrefix}-stats-rank.png`,
+      css: { left: 0, top: 0, width: 412, height: 458 },
     },
     {
       outName: 'font-compare-settings',
       before: `${beforePrefix}-settings-alerts.png`,
       after: `${afterPrefix}-settings-alerts.png`,
-      css: { left: 0, top: 0, width: 412, height: 320 },
+      css: { left: 0, top: 0, width: 412, height: 400 },
     },
   ];
   for (const p of pairs) {
@@ -39,16 +49,16 @@ async function buildSideBySideCrops(beforePrefix, afterPrefix, artifactDir) {
     const beforeCrop = await sharp(beforePath).extract(region).png().toBuffer();
     const afterCrop = await sharp(afterPath).extract(region).png().toBuffer();
     const { width: w, height: h } = region;
-    const labelH = 44 * DPR;
+    const labelH = 48 * DPR;
     const gap = 12 * DPR;
     const pad = 16 * DPR;
     const outW = pad * 2 + w * 2 + gap;
     const outH = pad * 2 + labelH + h;
     const leftLabel = Buffer.from(
-      `<svg width="${w}" height="${labelH}"><text x="4" y="${28 * DPR}" font-size="${18 * DPR}" font-weight="700" font-family="system-ui" fill="#1f3c8c">Before (main ${BEFORE_HEAD.slice(0, 7)})</text></svg>`
+      `<svg width="${w}" height="${labelH}"><text x="4" y="${30 * DPR}" font-size="${16 * DPR}" font-weight="800" font-family="system-ui" fill="#1f3c8c">Before @ ${BEFORE_HEAD}</text></svg>`
     );
     const rightLabel = Buffer.from(
-      `<svg width="${w}" height="${labelH}"><text x="4" y="${28 * DPR}" font-size="${18 * DPR}" font-weight="700" font-family="system-ui" fill="#1f3c8c">After (v36 Nunito)</text></svg>`
+      `<svg width="${w}" height="${labelH}"><text x="4" y="${30 * DPR}" font-size="${16 * DPR}" font-weight="800" font-family="system-ui" fill="#1f3c8c">After @ ${AFTER_HEAD}</text></svg>`
     );
     const dest = path.join(artifactDir, `v36-${p.outName}-2x.png`);
     await sharp({
@@ -68,6 +78,6 @@ async function buildSideBySideCrops(beforePrefix, afterPrefix, artifactDir) {
 
 await buildSideBySideCrops('v36-before', 'v36-after', out);
 execSync(
-  `sha256sum ${path.join(out, 'v36-before-contact.jpg')} ${path.join(out, 'v36-after-contact.jpg')}`,
+  `sha256sum ${path.join(out, 'v36-before-contact.jpg')} ${path.join(out, 'v36-after-contact.jpg')} ${path.join(out, 'v36-before-widget.png')} ${path.join(out, 'v36-after-widget.png')}`,
   { stdio: 'inherit' }
 );

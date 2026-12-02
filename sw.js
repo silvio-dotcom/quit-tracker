@@ -46,6 +46,7 @@ const PRECACHE = [
   './fonts/Nunito-latin-400.woff2',
   './fonts/Nunito-latin-600.woff2',
   './fonts/Nunito-latin-700.woff2',
+  './fonts/Nunito-latin-800.woff2',
   './fonts/PixelifySans-latin-400.woff2',
   './fonts/PixelifySans-latin-600.woff2',
   './fonts/PressStart2P-Regular.ttf',

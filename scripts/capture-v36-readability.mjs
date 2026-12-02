@@ -20,7 +20,11 @@ const MS_D = 24 * 60 * 60 * 1000;
 
 const gitHead = execSync('git rev-parse HEAD', { cwd: repo }).toString().trim();
 const shortHead = gitHead.slice(0, 7);
-console.log(`capture repo=${repo} head=${shortHead} prefix=${PREFIX}`);
+const sheetRef =
+  PREFIX === 'v36-before'
+    ? BEFORE_HEAD.slice(0, 7)
+    : execSync('git rev-parse --short HEAD', { cwd: scriptRepo }).toString().trim();
+console.log(`capture repo=${repo} head=${shortHead} prefix=${PREFIX} sheetRef=${sheetRef}`);
 
 if (PREFIX === 'v36-before' && !gitHead.startsWith(BEFORE_HEAD)) {
   console.error(`Refusing v36-before capture: expected ${BEFORE_HEAD}, got ${gitHead}`);
@@ -43,23 +47,7 @@ fs.cpSync(repo, appRoot, {
   filter: (s) => !s.includes('/.git/') && !s.includes('node_modules') && !s.includes('/ios/'),
 });
 
-const widgetPreviewHtml = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Widget preview</title>
-<style>
-  body { margin:0; background:#5c94fc; min-height:100vh; display:flex; flex-direction:column; align-items:center;
-    justify-content:flex-start; padding:28px 16px; box-sizing:border-box; font-family:system-ui,sans-serif; }
-  h1 { color:#fff; font-size:14px; font-weight:700; margin:0 0 16px; text-shadow:2px 2px 0 #1f3c8c; }
-  img { width:min(380px,100%); height:auto; border:4px solid #000; box-shadow:6px 6px 0 #1f3c8c; background:#5c94fc; }
-</style></head>
-<body>
-  <h1>Home screen widget (4×2)</h1>
-  <img src="./artifacts/widget-v32-plataformas.png" alt="Widget" />
-</body></html>`;
-fs.writeFileSync(path.join(appRoot, 'widget-preview.html'), widgetPreviewHtml);
-
-const meta = { prefix: PREFIX, gitHead, shortHead, port, capturedAt: new Date().toISOString() };
+const meta = { prefix: PREFIX, gitHead, shortHead, sheetRef, port, capturedAt: new Date().toISOString() };
 fs.writeFileSync(path.join(out, `${PREFIX}-capture-meta.json`), JSON.stringify(meta, null, 2));
 
 const srv = spawn('node', [path.join(scriptRepo, 'scripts/gh-pages-server.mjs'), serveRoot, String(port)], {
@@ -96,6 +84,73 @@ const seed = {
   seenAchievements: ['first-day', 'one-week', 'three-days'],
 };
 
+async function imageVariance(pngPath) {
+  const { data, info } = await sharp(pngPath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const pixels = info.width * info.height;
+  if (pixels < 16) return 0;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    r += data[i];
+    g += data[i + 1];
+    b += data[i + 2];
+  }
+  r /= pixels;
+  g /= pixels;
+  b /= pixels;
+  let v = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const dr = data[i] - r;
+    const dg = data[i + 1] - g;
+    const db = data[i + 2] - b;
+    v += dr * dr + dg * dg + db * db;
+  }
+  return v / pixels;
+}
+
+async function assertNonBlank(pngPath, minVariance, label) {
+  const v = await imageVariance(pngPath);
+  if (v < minVariance) {
+    throw new Error(`${label}: image variance ${v.toFixed(1)} < ${minVariance} (likely blank)`);
+  }
+  console.log(`${label}: variance OK (${v.toFixed(1)})`);
+}
+
+async function captureWidgetFrame(repoPath, outPath) {
+  const widgetRel = 'artifacts/widget-v32-plataformas.png';
+  let widgetPng = path.join(repoPath, widgetRel);
+  if (!fs.existsSync(widgetPng)) {
+    widgetPng = path.join(scriptRepo, widgetRel);
+  }
+  if (!fs.existsSync(widgetPng)) {
+    execSync('node scripts/render-widget-mock.mjs', { cwd: scriptRepo, stdio: 'inherit' });
+    widgetPng = path.join(scriptRepo, widgetRel);
+  }
+  await assertNonBlank(widgetPng, 120, 'widget source PNG');
+
+  const phoneW = VP.width * DPR;
+  const phoneH = VP.height * DPR;
+  const targetW = Math.round(372 * DPR);
+  const widgetBuf = await sharp(widgetPng).resize(targetW).png().toBuffer();
+  const wm = await sharp(widgetBuf).metadata();
+  const headerSvg = Buffer.from(
+    `<svg width="${phoneW}" height="${80 * DPR}"><text x="${16 * DPR}" y="${48 * DPR}" font-family="system-ui,sans-serif" font-size="${18 * DPR}" font-weight="800" fill="#f8b800">Widget 4×2 (Nunito text)</text></svg>`
+  );
+  const top = 100 * DPR;
+  const left = Math.round((phoneW - (wm.width || targetW)) / 2);
+  await sharp({
+    create: { width: phoneW, height: phoneH, channels: 3, background: { r: 92, g: 148, b: 252 } },
+  })
+    .composite([
+      { input: headerSvg, left: 0, top: 0 },
+      { input: widgetBuf, left, top },
+    ])
+    .png()
+    .toFile(outPath);
+  await assertNonBlank(outPath, 80, 'widget screenshot');
+}
+
 async function load(page, data) {
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await page.evaluate((d) => localStorage.setItem('quit-tracker-data-v1', JSON.stringify(d)), data);
@@ -126,6 +181,7 @@ async function shot(name, fn) {
   await page.waitForTimeout(280);
   const file = path.join(out, `${PREFIX}-${name}.png`);
   await page.screenshot({ path: file, fullPage: false });
+  await assertNonBlank(file, 40, name);
   shots.push({ name, file });
   console.log('wrote', file);
 }
@@ -176,18 +232,14 @@ await page.evaluate(() => {
 await page.waitForTimeout(200);
 await shot('settings-alerts');
 
-const widgetPage = await ctx.newPage();
-await widgetPage.setViewportSize(VP);
-await widgetPage.goto(`${base}widget-preview.html`, { waitUntil: 'networkidle' });
-await widgetPage.waitForTimeout(300);
-const widgetDst = path.join(out, `${PREFIX}-widget.png`);
-await widgetPage.screenshot({ path: widgetDst, fullPage: false });
-shots.push({ name: 'widget', file: widgetDst });
-console.log('wrote', widgetDst);
-await widgetPage.close();
-
 await browser.close();
 srv.kill();
+
+const widgetDst = path.join(out, `${PREFIX}-widget.png`);
+const widgetRepo = fs.existsSync(path.join(repo, 'artifacts/widget-v32-plataformas.png')) ? repo : scriptRepo;
+await captureWidgetFrame(widgetRepo, widgetDst);
+shots.push({ name: 'widget', file: widgetDst });
+console.log('wrote', widgetDst);
 
 try {
   fs.rmSync(serveRoot, { recursive: true, force: true });
@@ -211,9 +263,9 @@ for (let i = 0; i < shots.length; i += 1) {
   const top = pad + r * (thumbH + labelH + pad) + labelH;
   const thumb = await sharp(shots[i].file).resize(thumbW, thumbH, { fit: 'cover' }).png().toBuffer();
   composites.push({ input: thumb, left, top });
-  const label = `${shots[i].name} (${shortHead})`;
+  const label = `${shots[i].name} @ ${sheetRef}`;
   const svg = Buffer.from(
-    `<svg width="${thumbW}" height="${labelH}"><text x="0" y="20" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a2332">${label}</text></svg>`
+    `<svg width="${thumbW}" height="${labelH}"><text x="0" y="20" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1a2332">${label}</text></svg>`
   );
   composites.push({ input: svg, left, top: top - labelH });
 }
