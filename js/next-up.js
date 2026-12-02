@@ -14,8 +14,9 @@ export function formatHealthMilestoneAt(title) {
 }
 
 export function formatCountdown(ms) {
-  if (ms <= 0) return 'Now';
-  const sec = Math.floor(ms / 1000);
+  const safe = Math.max(0, ms);
+  if (safe <= 0) return 'Now';
+  const sec = Math.floor(safe / 1000);
   const d = Math.floor(sec / 86400);
   const h = Math.floor((sec % 86400) / 3600);
   const m = Math.floor((sec % 3600) / 60);
@@ -23,6 +24,20 @@ export function formatCountdown(ms) {
   if (h) return `${h}h ${m}m`;
   if (m) return `${m}m`;
   return `${sec}s`;
+}
+
+/** Longer smoke-free / health ETA for share cards (months + days, never negative). */
+export function formatCountdownLong(ms) {
+  const safe = Math.max(0, ms);
+  if (safe <= 0) return 'soon';
+  const sec = Math.floor(safe / 1000);
+  const d = Math.floor(sec / 86400);
+  if (d >= 45) {
+    const mo = Math.floor(d / 30);
+    const rd = d % 30;
+    return `${mo} mo ${rd} d`;
+  }
+  return formatCountdown(safe);
 }
 
 function firstYearHealthItems(now, quitDate) {
@@ -38,9 +53,9 @@ export function allFirstYearHealthMilestonesReached(state, now = Date.now()) {
 export function getNextHealthMilestone(state, now = Date.now()) {
   if (!state.profile.quitDate) return null;
   const items = firstYearHealthItems(now, state.profile.quitDate);
-  const next = items.find((m) => !m.done);
-  if (!next) return null;
   const elapsed = msSinceQuit(state.profile, now);
+  const next = items.find((m) => !m.done && elapsed < m.timeMs);
+  if (!next) return null;
   const remaining = Math.max(0, next.timeMs - elapsed);
   return { ...next, remainingMs: remaining, progress: next.progress };
 }

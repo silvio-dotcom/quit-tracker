@@ -169,7 +169,10 @@ export function renderPlataformasHeroCounter(state, now = Date.now()) {
   const m = Math.floor((remMs % (60 * 60 * 1000)) / (60 * 1000));
   const xp = xpLevelProgress(state, now);
   const title = xp.title.charAt(0) + xp.title.slice(1).toLowerCase();
-  if (sub) sub.textContent = `+${h} h ${m} min · ${title}`;
+  if (sub) {
+    if (h > 0 || m > 0) sub.textContent = `+${h} h ${m} min · ${title}`;
+    else sub.textContent = title;
+  }
 }
 
 export function renderPlataformasBrickStats(state, now = Date.now()) {

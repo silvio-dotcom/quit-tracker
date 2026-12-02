@@ -108,7 +108,12 @@ fs.writeFileSync(path.join(out, 'v35-share-card.png'), Buffer.from(cardBlob, 'ba
 await browser.close();
 srv.kill();
 
-fs.copyFileSync(path.join(repo, 'store/icon-512.png'), path.join(out, 'v35-icon.png'));
+const iconSrc = path.join(repo, 'icons/icon-512.png');
+if (!fs.existsSync(iconSrc)) {
+  throw new Error('missing icons/icon-512.png — run npm run icons first');
+}
+fs.copyFileSync(iconSrc, path.join(out, 'v35-icon.png'));
+fs.copyFileSync(iconSrc, path.join(repo, 'store/icon-512.png'));
 fs.copyFileSync(path.join(repo, 'store/feature-graphic-1024x500.png'), path.join(out, 'v35-feature-graphic.png'));
 
 const widgetSrc = path.join(repo, 'android/app/src/main/res/drawable-nodpi/widget_preview.png');

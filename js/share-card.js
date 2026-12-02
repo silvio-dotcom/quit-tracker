@@ -6,29 +6,49 @@ import { isNativePlatform } from './platform.js';
 import { highestEarnedChip, nextChipTarget } from './chips.js';
 import { drawChipOnCanvas } from './chip-art.js';
 import { badgeDisplayTitle } from './achievements.js';
-import { getNextHealthMilestone } from './next-up.js';
+import { getNextHealthMilestone, formatCountdownLong } from './next-up.js';
 import { xpLevelProgress } from './xp.js';
 import { shareImageNative } from './share-native.js';
 
 export const SHARE_CARD_W = 1080;
 export const SHARE_CARD_H = 1350;
 
+/** Matches Android `app_name` / manifest — theme name is separate. */
+export const SHARE_APP_NAME = 'Quit Tracker';
+export const SHARE_THEME_NAME = 'Quit Quest Arcade';
+
 const FRAME = 64;
 const INSET = 112;
+const PANEL_CREAM = '#fff6e0';
 
-function drawStarfield(ctx, x, y, w, h) {
-  const dots = [
-    [0.12, 0.18, '#ece8ff'],
-    [0.28, 0.42, '#3dffc8'],
-    [0.52, 0.12, '#ff8a3d'],
-    [0.74, 0.28, '#ece8ff'],
-    [0.88, 0.62, '#3dffc8'],
-    [0.22, 0.78, '#ff8a3d'],
-    [0.62, 0.88, '#ece8ff'],
-  ];
+function drawStarfield(ctx, x, y, w, h, dense = false) {
+  const dots = dense
+    ? [
+        [0.08, 0.12, '#4b4580'],
+        [0.22, 0.28, '#e8c4a8'],
+        [0.35, 0.08, '#2ab89a'],
+        [0.48, 0.22, '#4b4580'],
+        [0.62, 0.14, '#e8c4a8'],
+        [0.78, 0.32, '#2ab89a'],
+        [0.18, 0.52, '#4b4580'],
+        [0.42, 0.58, '#e8c4a8'],
+        [0.68, 0.48, '#4b4580'],
+        [0.88, 0.72, '#2ab89a'],
+        [0.32, 0.82, '#4b4580'],
+        [0.55, 0.88, '#e8c4a8'],
+      ]
+    : [
+        [0.12, 0.18, '#ece8ff'],
+        [0.28, 0.42, '#3dffc8'],
+        [0.52, 0.12, '#ff8a3d'],
+        [0.74, 0.28, '#ece8ff'],
+        [0.88, 0.62, '#3dffc8'],
+        [0.22, 0.78, '#ff8a3d'],
+        [0.62, 0.88, '#ece8ff'],
+      ];
   for (const [px, py, col] of dots) {
     ctx.fillStyle = col;
-    ctx.fillRect(x + px * w, y + py * h, 3, 3);
+    ctx.fillRect(x + px * w, y + py * h, dense ? 2 : 3, dense ? 2 : 3);
   }
 }
 
@@ -43,8 +63,9 @@ function drawFrame(ctx, w, h) {
   const iy = INSET;
   const iw = w - INSET * 2;
   const ih = h - INSET * 2;
-  ctx.fillStyle = '#ece8ff';
+  ctx.fillStyle = PANEL_CREAM;
   ctx.fillRect(ix, iy, iw, ih);
+  drawStarfield(ctx, ix, iy, iw, ih, true);
   ctx.strokeStyle = '#4b4580';
   ctx.lineWidth = 8;
   ctx.strokeRect(ix + 6, iy + 6, iw - 12, ih - 12);
@@ -74,6 +95,24 @@ function drawProgressBar(ctx, x, y, width, label, pct) {
   ctx.fillStyle = '#120e2e';
   ctx.textAlign = 'center';
   ctx.fillText(`${Math.round(pct)}%`, x + width - 31, barY - 8);
+  ctx.textAlign = 'left';
+}
+
+function drawFooterBand(ctx, ix, iy, iw, ih) {
+  const fh = 88;
+  const fy = iy + ih - fh;
+  ctx.fillStyle = '#221d52';
+  ctx.fillRect(ix + 14, fy, iw - 28, fh - 8);
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(ix + 14, fy, iw - 28, fh - 8);
+  ctx.textAlign = 'center';
+  ctx.font = '20px "Press Start 2P", monospace';
+  ctx.fillStyle = '#ff8a3d';
+  ctx.fillText(SHARE_APP_NAME, ix + iw / 2, fy + 34);
+  ctx.font = '600 22px "Pixelify Sans", system-ui, sans-serif';
+  ctx.fillStyle = '#3dffc8';
+  ctx.fillText(SHARE_THEME_NAME, ix + iw / 2, fy + 64);
   ctx.textAlign = 'left';
 }
 
@@ -151,14 +190,6 @@ function drawStatBrick(ctx, x, y, w, h, kicker, value) {
   ctx.fillText(val, x + 14, y + 78);
 }
 
-function drawWordmark(ctx, cx, bottomY) {
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#120e2e';
-  ctx.font = '18px "Press Start 2P", monospace';
-  ctx.fillText('Quit Tracker', cx, bottomY);
-  ctx.textAlign = 'left';
-}
-
 export async function renderShareCardPng(state, now = Date.now(), kind = 'progress', extra = {}) {
   const meta = buildShareCardRenderData(state, now, kind, extra);
   const canvas = document.createElement('canvas');
@@ -171,16 +202,26 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
   await loadPixelFont();
   const { ix, iy, iw, ih } = drawFrame(ctx, W, H);
   const cx = ix + iw / 2;
+  const footerTop = iy + ih - 96;
 
   ctx.textAlign = 'center';
 
   if (kind === 'progress') {
+    ctx.fillStyle = '#2ab89a';
+    ctx.fillRect(ix + 48, iy + 28, iw - 96, 42);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(ix + 48, iy + 28, iw - 96, 42);
+    ctx.font = '22px "Press Start 2P", monospace';
+    ctx.fillStyle = '#120e2e';
+    const lvl = xpLevelProgress(state, now);
+    ctx.fillText(`STAGE ${lvl.level} CLEAR`, cx, iy + 58);
     ctx.font = '52px "Press Start 2P", monospace';
     ctx.fillStyle = '#ff8a3d';
-    ctx.fillText(meta.headline, cx, iy + 120);
+    ctx.fillText(meta.headline, cx, iy + 128);
     ctx.font = '32px "Press Start 2P", monospace';
     ctx.fillStyle = '#120e2e';
-    ctx.fillText(meta.subhead, cx, iy + 175);
+    ctx.fillText(meta.subhead, cx, iy + 178);
   } else {
     ctx.font = '120px "Pixelify Sans", system-ui, sans-serif';
     ctx.fillStyle = '#111';
@@ -194,60 +235,66 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
     ctx.fillText(meta.subhead, cx, iy + 248);
   }
 
-  const cur = state.profile?.currency || 'USD';
-  const cigs = cigarettesAvoided(state, now);
-  const money = formatMoney(moneySaved(state, now), cur, CURRENCIES);
-  const timeBack = formatTimeBack(cigs).replace(' of life back', '');
-  const brickY = iy + (kind === 'progress' ? 200 : 260);
-  const gap = 16;
-  const brickW = (iw - gap * 2 - 32) / 3;
-  const brickH = 100;
-  const bx = ix + 16;
-  drawStatBrick(ctx, bx, brickY, brickW, brickH, 'CIGS AVOIDED', cigs.toLocaleString('en-US'));
-  drawStatBrick(ctx, bx + brickW + gap, brickY, brickW, brickH, 'MONEY SAVED', money);
-  drawStatBrick(ctx, bx + (brickW + gap) * 2, brickY, brickW, brickH, 'TIME BACK', timeBack);
-
   const rank = getCurrentRank(rankMetrics(state, now));
-  const lvl = xpLevelProgress(state);
-  ctx.font = '22px "Press Start 2P", monospace';
-  ctx.fillStyle = '#120e2e';
-  ctx.textAlign = 'center';
-  ctx.fillText(`LV ${lvl.level} · ${rank.icon} ${rank.name}`, cx, brickY + brickH + 44);
-
-  const artY = brickY + brickH + 72;
+  const lvl = xpLevelProgress(state, now);
+  const artY = iy + (kind === 'progress' ? 200 : 268);
+  const sigilSize = 260;
   const chip = kind === 'progress' ? highestEarnedChip(state, now) : null;
-  const sigilSize = 220;
   if (chip) {
-    await drawChipOnCanvas(ctx, chip.tier, cx - sigilSize * 0.45, artY, sigilSize);
+    await drawChipOnCanvas(ctx, chip.tier, cx - sigilSize * 0.48, artY, sigilSize);
   } else {
     ctx.font = '100px "Pixelify Sans", system-ui, sans-serif';
     ctx.fillStyle = '#120e2e';
     ctx.fillText(meta.accentIcon || rank.icon, cx, artY + 120);
   }
 
+  ctx.font = '22px "Press Start 2P", monospace';
+  ctx.fillStyle = '#120e2e';
+  ctx.fillText(`LV ${lvl.level} · ${rank.icon} ${rank.name}`, cx, artY + sigilSize + 36);
+
+  const cur = state.profile?.currency || 'USD';
+  const cigs = cigarettesAvoided(state, now);
+  const money = formatMoney(moneySaved(state, now), cur, CURRENCIES);
+  const timeBack = formatTimeBack(cigs).replace(' of life back', '');
+  const brickY = artY + sigilSize + 56;
+  const gap = 16;
+  const brickW = (iw - gap * 2 - 32) / 3;
+  const brickH = 96;
+  const bx = ix + 16;
+  drawStatBrick(ctx, bx, brickY, brickW, brickH, 'CIGS AVOIDED', cigs.toLocaleString('en-US'));
+  drawStatBrick(ctx, bx + brickW + gap, brickY, brickW, brickH, 'MONEY SAVED', money);
+  drawStatBrick(ctx, bx + (brickW + gap) * 2, brickY, brickW, brickH, 'TIME BACK', timeBack);
+
   const nextChip = nextChipTarget(state, now);
   const chipPct = nextChip ? Math.round(nextChip.progress) : 100;
   const chipLabel = nextChip ? `Next sigil: ${nextChip.tier.label}` : 'All sigils earned';
-  drawProgressBar(ctx, ix + 24, artY + sigilSize + 24, iw - 48, chipLabel, chipPct);
+  const barY = brickY + brickH + 28;
+  if (barY + 80 < footerTop) {
+    drawProgressBar(ctx, ix + 24, barY, iw - 48, chipLabel, chipPct);
+  }
 
   const health = getNextHealthMilestone(state, now);
   ctx.font = '600 24px "Pixelify Sans", system-ui, sans-serif';
   ctx.fillStyle = '#2ab89a';
-  ctx.textAlign = 'center';
-  if (health) {
-    const mins = Math.ceil(health.remainingMs / 60000);
-    ctx.fillText(`Health boost next: ${health.title} (~${mins}m)`, cx, artY + sigilSize + 78);
-  } else {
-    ctx.fillText('Health boost: milestones unlocked', cx, artY + sigilSize + 78);
+  const healthY = barY + 64;
+  if (healthY < footerTop) {
+    if (health && health.remainingMs > 0) {
+      const eta = formatCountdownLong(health.remainingMs);
+      ctx.fillText(`Health boost next: ${health.title} (${eta})`, cx, healthY);
+    } else if (health) {
+      ctx.fillText(`Health boost next: ${health.title} (soon)`, cx, healthY);
+    } else {
+      ctx.fillText('Health boost: first-year milestones complete', cx, healthY);
+    }
   }
 
-  if (kind === 'rank') {
+  if (kind === 'rank' && healthY + 36 < footerTop) {
     ctx.font = '600 26px "Pixelify Sans", system-ui, sans-serif';
     ctx.fillStyle = '#ff8a3d';
-    ctx.fillText(`Rank up: ${meta.rankName}`, cx, artY + sigilSize + 112);
+    ctx.fillText(`Rank up: ${meta.rankName}`, cx, healthY + 36);
   }
 
-  drawWordmark(ctx, cx, iy + ih - 40);
+  drawFooterBand(ctx, ix, iy, iw, ih);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -263,14 +310,14 @@ export const renderSharePng = (state, now) => renderShareCardPng(state, now, 'pr
 export function shareMessageForKind(state, now, kind, extra) {
   if (kind === 'badge' && extra.achievement) {
     const title = badgeDisplayTitle(extra.achievement, state.profile.currency);
-    return `I earned the ${title} medal in Quit Tracker!`;
+    return `I earned the ${title} medal in ${SHARE_APP_NAME}!`;
   }
   if (kind === 'rank') {
     const rank = getCurrentRank(rankMetrics(state, now));
-    return `I reached rank ${rank.name} in Quit Tracker!`;
+    return `I reached rank ${rank.name} in ${SHARE_APP_NAME}!`;
   }
   if (kind === 'goal') {
-    return `I hit my reward goal "${extra.title || 'reward'}" with savings from not smoking — Quit Tracker`;
+    return `I hit my reward goal "${extra.title || 'reward'}" with savings from not smoking — ${SHARE_APP_NAME}`;
   }
   return buildShareMessage(state, now);
 }
