@@ -575,7 +575,19 @@ body.plat-world .btn-install-header,
 body.plat-world .nav-btn span,
 body.plat-world .pixel-label,
 body.plat-world .badge-summary-count,
-body.plat-world .badge-filter-chip,
+body.plat-world .badge-filter-chip {
+  font-family: var(--plat-body, var(--pixel-body));
+  font-size: 14px;
+  font-weight: 700;
+}
+
+body.plat-world .rank-row-req {
+  font-family: var(--plat-body, var(--pixel-body));
+  font-size: 14px;
+  font-weight: 600;
+}
+
+body.plat-world .plat-hud .l,
 body.plat-world .badge-list-heading,
 body.plat-world .badge-next-up-kicker,
 body.plat-world .badge-next-up-title,

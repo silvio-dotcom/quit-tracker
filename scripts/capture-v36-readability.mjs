@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 import { chromium } from 'playwright';
-import { spawn } from 'child_process';
+import { spawn, execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import sharp from 'sharp';
 
-const repo = process.env.QT_CAPTURE_REPO
-  ? path.resolve(process.env.QT_CAPTURE_REPO)
-  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const scriptRepo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repo = process.env.QT_CAPTURE_REPO ? path.resolve(process.env.QT_CAPTURE_REPO) : scriptRepo;
+const BEFORE_HEAD = process.env.QT_BEFORE_HEAD || '183e0fe';
 const port = Number(process.env.QT_CAPTURE_PORT || 8816);
-const serveRoot = `/tmp/qt-v36-screens-${port}`;
+const serveRoot = `/tmp/qt-v36-screens-${port}-${Date.now()}`;
 const appRoot = path.join(serveRoot, 'quit-tracker');
 const out = process.env.QT_ARTIFACTS_DIR || '/opt/cursor/artifacts';
 const PREFIX = process.env.CAPTURE_PREFIX || 'v36-after';
@@ -18,7 +18,24 @@ const VP = { width: 412, height: 915 };
 const DPR = 2;
 const MS_D = 24 * 60 * 60 * 1000;
 
-fs.rmSync(serveRoot, { recursive: true, force: true });
+const gitHead = execSync('git rev-parse HEAD', { cwd: repo }).toString().trim();
+const shortHead = gitHead.slice(0, 7);
+console.log(`capture repo=${repo} head=${shortHead} prefix=${PREFIX}`);
+
+if (PREFIX === 'v36-before' && !gitHead.startsWith(BEFORE_HEAD)) {
+  console.error(`Refusing v36-before capture: expected ${BEFORE_HEAD}, got ${gitHead}`);
+  process.exit(1);
+}
+if (PREFIX === 'v36-after' && gitHead.startsWith(BEFORE_HEAD)) {
+  console.error('Refusing v36-after capture on main 183e0fe — checkout v36 branch');
+  process.exit(1);
+}
+
+for (const f of fs.readdirSync(out)) {
+  if (f.startsWith(`${PREFIX}-`)) fs.unlinkSync(path.join(out, f));
+}
+
+fs.mkdirSync(serveRoot, { recursive: true });
 fs.mkdirSync(appRoot, { recursive: true });
 fs.mkdirSync(out, { recursive: true });
 fs.cpSync(repo, appRoot, {
@@ -26,10 +43,29 @@ fs.cpSync(repo, appRoot, {
   filter: (s) => !s.includes('/.git/') && !s.includes('node_modules') && !s.includes('/ios/'),
 });
 
-const srv = spawn('node', [path.join(repo, 'scripts/gh-pages-server.mjs'), serveRoot, String(port)], {
+const widgetPreviewHtml = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Widget preview</title>
+<style>
+  body { margin:0; background:#5c94fc; min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    justify-content:flex-start; padding:28px 16px; box-sizing:border-box; font-family:system-ui,sans-serif; }
+  h1 { color:#fff; font-size:14px; font-weight:700; margin:0 0 16px; text-shadow:2px 2px 0 #1f3c8c; }
+  img { width:min(380px,100%); height:auto; border:4px solid #000; box-shadow:6px 6px 0 #1f3c8c; background:#5c94fc; }
+</style></head>
+<body>
+  <h1>Home screen widget (4×2)</h1>
+  <img src="./artifacts/widget-v32-plataformas.png" alt="Widget" />
+</body></html>`;
+fs.writeFileSync(path.join(appRoot, 'widget-preview.html'), widgetPreviewHtml);
+
+const meta = { prefix: PREFIX, gitHead, shortHead, port, capturedAt: new Date().toISOString() };
+fs.writeFileSync(path.join(out, `${PREFIX}-capture-meta.json`), JSON.stringify(meta, null, 2));
+
+const srv = spawn('node', [path.join(scriptRepo, 'scripts/gh-pages-server.mjs'), serveRoot, String(port)], {
   stdio: 'pipe',
 });
-await new Promise((r) => setTimeout(r, 450));
+await new Promise((r) => setTimeout(r, 550));
 
 const base = `http://127.0.0.1:${port}/quit-tracker/`;
 const seed = {
@@ -68,6 +104,7 @@ async function load(page, data) {
   await page.evaluate(() => {
     document.querySelectorAll('.modal.open').forEach((m) => m.classList.remove('open'));
     document.body.classList.remove('modal-open');
+    document.getElementById('sos-overlay')?.classList.remove('open');
   });
 }
 
@@ -86,7 +123,7 @@ const shots = [];
 
 async function shot(name, fn) {
   if (fn) await fn();
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(280);
   const file = path.join(out, `${PREFIX}-${name}.png`);
   await page.screenshot({ path: file, fullPage: false });
   shots.push({ name, file });
@@ -117,25 +154,45 @@ await shot('journal-insights');
 
 await page.locator('[data-nav="home"]').click();
 await page.waitForTimeout(200);
-await page.locator('#btn-sos').click();
-await page.waitForTimeout(500);
+await page.evaluate(async () => {
+  const m = await import(new URL('js/sos-flow.js', window.location.href).href);
+  m.sosJumpToStep('game');
+});
+await page.waitForSelector('#sos-overlay.open[data-step="game"]');
+await page.waitForSelector('#sos-game-arena');
+await page.waitForTimeout(600);
 await shot('sos-minigame');
 
-await page.locator('#sos-close').click({ force: true });
+await page.evaluate(() => document.querySelector('#sos-close')?.click());
 await page.waitForTimeout(200);
 await page.locator('[data-nav="more"]').click();
 await page.waitForTimeout(300);
 await shot('settings');
 
+await page.evaluate(() => {
+  const h = [...document.querySelectorAll('h2.section-title')].find((el) => el.textContent.includes('Alerts'));
+  h?.scrollIntoView({ block: 'start' });
+});
+await page.waitForTimeout(200);
+await shot('settings-alerts');
+
+const widgetPage = await ctx.newPage();
+await widgetPage.setViewportSize(VP);
+await widgetPage.goto(`${base}widget-preview.html`, { waitUntil: 'networkidle' });
+await widgetPage.waitForTimeout(300);
+const widgetDst = path.join(out, `${PREFIX}-widget.png`);
+await widgetPage.screenshot({ path: widgetDst, fullPage: false });
+shots.push({ name: 'widget', file: widgetDst });
+console.log('wrote', widgetDst);
+await widgetPage.close();
+
 await browser.close();
 srv.kill();
 
-const widgetSrc = path.join(repo, 'artifacts/widget-v32-plataformas.png');
-const widgetDst = path.join(out, `${PREFIX}-widget.png`);
-if (fs.existsSync(widgetSrc)) {
-  fs.copyFileSync(widgetSrc, widgetDst);
-  shots.push({ name: 'widget', file: widgetDst });
-  console.log('wrote', widgetDst);
+try {
+  fs.rmSync(serveRoot, { recursive: true, force: true });
+} catch {
+  /* ignore */
 }
 
 const thumbW = 260;
@@ -154,9 +211,9 @@ for (let i = 0; i < shots.length; i += 1) {
   const top = pad + r * (thumbH + labelH + pad) + labelH;
   const thumb = await sharp(shots[i].file).resize(thumbW, thumbH, { fit: 'cover' }).png().toBuffer();
   composites.push({ input: thumb, left, top });
-  const label = shots[i].name.replace(/-/g, ' ');
+  const label = `${shots[i].name} (${shortHead})`;
   const svg = Buffer.from(
-    `<svg width="${thumbW}" height="${labelH}"><text x="0" y="20" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#1a2332">${label}</text></svg>`
+    `<svg width="${thumbW}" height="${labelH}"><text x="0" y="20" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1a2332">${label}</text></svg>`
   );
   composites.push({ input: svg, left, top: top - labelH });
 }
