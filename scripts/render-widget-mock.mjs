@@ -191,10 +191,6 @@ function drawBlocks(ctx, x, y, bw, bh, pct) {
     ctx.fillRect(bx, y, blockW, bh);
     ctx.fillStyle = i < filled ? '#c84c0c' : '#f8b800';
     ctx.fillRect(bx + 2 * S, y + 2 * S, blockW - 4 * S, bh - 4 * S);
-    if (i < filled) {
-      ctx.fillStyle = '#7a2b00';
-      ctx.fillRect(bx + 2 * S, y + bh - 4 * S, blockW - 4 * S, 2 * S);
-    }
   }
 }
 
@@ -226,10 +222,12 @@ async function paint() {
   ctx.strokeRect(2 * S, 2 * S, M.outW - 4 * S, M.outH - 4 * S);
 
   const groundH = 10 * S;
-  ctx.fillStyle = '#c84c0c';
-  ctx.fillRect(4 * S, M.outH - groundH - 4 * S, M.outW - 8 * S, groundH);
-  ctx.fillStyle = '#000';
-  for (let gx = 4 * S; gx < M.outW - 4 * S; gx += 16 * S) ctx.fillRect(gx, M.outH - groundH - 4 * S, 2 * S, groundH);
+  const gy = M.outH - groundH - 4 * S;
+  const grad = ctx.createLinearGradient(0, gy, 0, gy + groundH);
+  grad.addColorStop(0, '#d85a20');
+  grad.addColorStop(1, '#c84c0c');
+  ctx.fillStyle = grad;
+  ctx.fillRect(4 * S, gy, M.outW - 8 * S, groundH);
 
   const pad = 10 * S;
   let y = pad + 6 * S;

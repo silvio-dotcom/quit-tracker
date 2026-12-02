@@ -12,9 +12,9 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/styles.css?v=34" />
-  <link rel="stylesheet" href="css/plataformas-theme.css?v=34" />
-  <link rel="stylesheet" href="css/pixel-theme.css?v=34" />
+  <link rel="stylesheet" href="css/styles.css?v=35" />
+  <link rel="stylesheet" href="css/plataformas-theme.css?v=35" />
+  <link rel="stylesheet" href="css/pixel-theme.css?v=35" />
   <style>
     html.qt-native-android #btn-install-header,
     html.qt-native-android [data-install-ui],
@@ -22,7 +22,7 @@
       display: none !important;
     }
   </style>
-  <script>window.__QT_BUILD__ = '34';</script>
+  <script>window.__QT_BUILD__ = '35';</script>
   <script src="capacitor.js"></script>
   <script>
     (function () {
@@ -42,7 +42,7 @@
       if (native) document.documentElement.classList.add('qt-native-android');
       if (!native) {
         var s = document.createElement('script');
-        s.src = 'js/sw-register.js?v=34';
+        s.src = 'js/sw-register.js?v=35';
         document.head.appendChild(s);
       }
     })();
@@ -72,7 +72,7 @@
             <div class="v" id="plat-hud-days">000</div>
           </div>
           <div>
-            <div class="l">COINS</div>
+            <div class="l">BADGES</div>
             <div class="v"><span id="plat-hud-coins">0/16</span></div>
           </div>
           <div>
@@ -124,7 +124,7 @@
           </button>
         </div>
         <div class="plat-sign">
-          <div class="k" id="plat-health-kicker">1-UP! HEALTH</div>
+          <div class="k" id="plat-health-kicker">HEALTH+</div>
           <p id="plat-health-body"></p>
         </div>
         <p class="plat-sos-hint pixel-label" id="plat-sos-hint">Craving? Tap SOS</p>
@@ -280,7 +280,7 @@
             <span>Larger text (+15%)</span>
             <input type="checkbox" id="toggle-a11y-large-text" aria-label="Larger text" />
           </label>
-          <p class="muted small a11y-help">Turns off confetti, coin spin, cloud drift, and shortens SOS animations.</p>
+          <p class="muted small a11y-help">Turns off confetti, badge spin, cloud drift, and shortens SOS animations.</p>
         </div>
 
         <h2 class="section-title">Quit buddy</h2>
@@ -325,7 +325,7 @@
         <div class="card">
           <p class="streak-line">Total smoke-free (quit date): <strong id="stats-total-streak" class="streak-pixel">0 days</strong></p>
           <p class="streak-line">Since last slip: <strong id="stats-current" class="streak-pixel">0 days</strong></p>
-          <p class="muted small streak-note">Ranks, coins, and medals use total time unless you run a full reset.</p>
+          <p class="muted small streak-note">Ranks, badges, and medals use total time unless you run a full reset.</p>
         </div>
 
         <h2 class="section-title">Backup</h2>
@@ -507,7 +507,7 @@
     <div class="modal-backdrop dark">
       <div class="modal-panel">
         <h2>Log a slip</h2>
-        <p class="muted small">This keeps your original quit date and total smoke-free time. Ranks and coins still count from when you first quit.</p>
+        <p class="muted small">This keeps your original quit date and total smoke-free time. Ranks and badges still count from when you first quit.</p>
         <form id="slip-form" class="form-card">
           <label>Cigarettes smoked</label>
           <div class="pixel-stepper slip-stepper">
@@ -552,7 +552,7 @@
           <div id="sos-reasons-snippet" class="sos-reasons-snippet"></div>
         </section>
         <section class="sos-step sos-step-game">
-          <h2 class="sos-title">CATCH COINS</h2>
+          <h2 class="sos-title">CATCH GEMS</h2>
           <div class="plat-hud sos-game-hud">
             <div><span class="l">SCORE</span><span class="v" id="sos-game-score">0</span></div>
             <div><span class="l">TIME</span><span class="v"><span id="sos-game-time">60</span>s</span></div>
@@ -584,6 +584,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/bootstrap.js?v=34"></script>
+  <script type="module" src="js/bootstrap.js?v=35"></script>
 </body>
 </html>

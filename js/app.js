@@ -432,7 +432,7 @@ function openSetupWizard() {
 
 function startOverAfterSmoking() {
   const msg =
-    'FULL RESET: Sets your quit date to now. Medals and coins will follow the new quit date from this moment.\n\nThis is different from “I slipped,” which keeps your total smoke-free time.\n\nContinue with full reset?';
+    'FULL RESET: Sets your quit date to now. Medals and badges will follow the new quit date from this moment.\n\nThis is different from “I slipped,” which keeps your total smoke-free time.\n\nContinue with full reset?';
   if (!confirm(msg)) return;
   if (!confirm('Last chance — reset quit date to right now?')) return;
   state.profile.quitDate = new Date().toISOString();

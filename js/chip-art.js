@@ -1,6 +1,4 @@
-/**
- * Original 8-bit pixel-art smoke-free coins (Mario-inspired style, not Nintendo assets).
- */
+/** Original 8-bit pixel gems / medallions for smoke-free badges (not third-party game assets). */
 
 const OUTLINE = '#1a1228';
 
@@ -61,17 +59,24 @@ function insideEllipse(x, y, w, h) {
   return nx * nx + ny * ny <= 1;
 }
 
-function isOutline(x, y, w, h) {
-  if (!insideEllipse(x, y, w, h)) return false;
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
-    if (!insideEllipse(x + dx, y + dy, w, h)) return true;
-  }
-  return false;
+function insideDiamond(x, y, w, h) {
+  const cx = (w - 1) / 2;
+  const cy = (h - 1) / 2;
+  const nx = Math.abs(x - cx) / Math.max(0.5, w / 2 - 0.08);
+  const ny = Math.abs(y - cy) / Math.max(0.5, h / 2 - 0.08);
+  return nx + ny <= 1;
 }
 
-function isSlot(x, y, w, h) {
-  const cx = Math.floor(w / 2);
-  return (x === cx || x === cx - 1) && y >= Math.floor(h * 0.22) && y <= Math.floor(h * 0.78) && insideEllipse(x, y, w, h);
+function insideShape(x, y, w, h, shape) {
+  return shape === 'ellipse' ? insideEllipse(x, y, w, h) : insideDiamond(x, y, w, h);
+}
+
+function isOutline(x, y, w, h, shape) {
+  if (!insideShape(x, y, w, h, shape)) return false;
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
+    if (!insideShape(x + dx, y + dy, w, h, shape)) return true;
+  }
+  return false;
 }
 
 function fillForPixel(x, y, w, colors) {
@@ -106,17 +111,16 @@ function buildCoinPixels(w, h, tier, mode) {
   const colors = tierColors(tier, mode);
   const grid = new Map();
   const star = tier.kind === 'medallion' ? starSet(w) : null;
+  const shape = tier.kind === 'medallion' ? 'ellipse' : 'diamond';
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (!insideEllipse(x, y, w, h)) continue;
+      if (!insideShape(x, y, w, h, shape)) continue;
       let fill;
-      if (isOutline(x, y, w, h)) {
+      if (isOutline(x, y, w, h, shape)) {
         fill = colors.outline;
       } else if (star?.has(`${x},${y}`)) {
         fill = colors.light;
-      } else if (tier.kind !== 'medallion' && isSlot(x, y, w, h)) {
-        fill = colors.slot;
       } else {
         fill = fillForPixel(x, y, w, colors);
       }
@@ -131,7 +135,7 @@ function buildCoinPixels(w, h, tier, mode) {
     for (const [dx, dy] of LOCK_OFFSETS) {
       const px = lx + dx;
       const py = ly + dy;
-      if (insideEllipse(px, py, w, h)) grid.set(`${px},${py}`, lockFill);
+      if (insideShape(px, py, w, h, shape)) grid.set(`${px},${py}`, lockFill);
     }
   }
 

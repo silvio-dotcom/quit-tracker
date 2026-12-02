@@ -60,7 +60,7 @@ export function renderChipPathBlocks(state, now = Date.now()) {
   const filled = Math.round((pct / 100) * PATH_BLOCKS);
   const blocks = [];
   for (let i = 0; i < PATH_BLOCKS; i += 1) {
-    blocks.push(i < filled ? '<i class="used" aria-hidden="true"></i>' : '<i class="q" aria-hidden="true">?</i>');
+    blocks.push(i < filled ? '<i class="used" aria-hidden="true"></i>' : '<i class="rem" aria-hidden="true"></i>');
   }
   root.innerHTML = blocks.join('');
   const headTarget = $('#plat-path-target');
@@ -88,14 +88,14 @@ export function renderPlataformasStage(state, now = Date.now()) {
   } else if (next) {
     coinHtml = renderPixelCoin(next.tier, { size: coinSize, mode: 'next', progress: next.progress, idleSpin: spin });
   }
-  const lastQ = atMax
-    ? '<div class="qb plat-castle" aria-hidden="true">★</div>'
-    : '<div class="qb" aria-hidden="true">?</div>';
+  const goalBlock = atMax
+    ? '<div class="plat-block goal" aria-hidden="true">★</div>'
+    : '<div class="plat-block goal" aria-hidden="true">→</div>';
   stage.innerHTML = `<div class="plat-stage-coin">${coinHtml}</div>
     <div class="plat-stage-blocks">
-      <div class="qb u" aria-hidden="true"></div>
-      <div class="qb u" aria-hidden="true"></div>
-      ${lastQ}
+      <div class="plat-block step" aria-hidden="true"></div>
+      <div class="plat-block step" aria-hidden="true"></div>
+      ${goalBlock}
     </div>`;
   const tag = $('#plat-medal-tag');
   if (tag) {
@@ -116,13 +116,13 @@ export function renderPlataformasHealthSign(state, now = Date.now()) {
   const recentDone = [...items].reverse().find((m) => m.done);
   const next = getNextHealthMilestone(state, now);
   if (recentDone) {
-    k.textContent = `1-UP! HEALTH ${recentDone.title}`.toUpperCase();
+    k.textContent = `HEALTH+ ${recentDone.title}`.toUpperCase();
     p.textContent = recentDone.displayBenefit;
   } else if (next) {
-    k.textContent = `1-UP! HEALTH ${next.title}`.toUpperCase();
+    k.textContent = `HEALTH+ ${next.title}`.toUpperCase();
     p.textContent = next.displayBenefit;
   } else {
-    k.textContent = '1-UP! HEALTH';
+    k.textContent = 'HEALTH+';
     p.textContent = 'Keep it smoke-free — every minute counts.';
   }
 }
@@ -133,12 +133,12 @@ export function renderPlataformasPipeRank(state, now = Date.now()) {
   const metrics = rankMetrics(state, now);
   const next = getNextRank(metrics);
   if (!next) {
-    el.innerHTML = `<div class="pipe" aria-hidden="true"><div class="top"></div><div class="body"></div></div>
+    el.innerHTML = `<div class="rank-marker" aria-hidden="true"><div class="stem"></div><div class="plaque"></div></div>
       <div class="txt">Max rank reached — ${htmlPixelifyWord('legend')}</div>`;
     return;
   }
   const req = formatSmokeFreeRequirement(next.smokeFreeMs);
-  el.innerHTML = `<div class="pipe" aria-hidden="true"><div class="top"></div><div class="body"></div></div>
+  el.innerHTML = `<div class="rank-marker" aria-hidden="true"><div class="stem"></div><div class="plaque"></div></div>
     <div class="txt">Next rank:<br><b>${htmlPixelifyWord(next.name.toUpperCase())}</b> ${req}</div>`;
 }
 

@@ -1,4 +1,4 @@
-const BUILD = '34';
+const BUILD = '35';
 const CACHE_NAME = `quit-tracker-v${BUILD}`;
 
 const PRECACHE = [
