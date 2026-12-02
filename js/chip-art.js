@@ -1,4 +1,4 @@
-/** Original 8-bit smoke-free tier sigils (hex gem shape, Quit Quest palette). */
+/** Original 8-bit smoke-free tier sigils (faceted crystal — not coins). */
 
 const OUTLINE = '#1a1228';
 
@@ -34,14 +34,13 @@ function tierColors(tier, mode) {
       light: lockedTint(inner[0], 0.45),
       mid: lockedTint(inner[1], 0.58),
       dark: lockedTint(rim, 0.65),
-      slot: lockedTint(rim, 0.72),
+      core: lockedTint(inner[1], 0.5),
       locked: true,
     };
   }
-  return { outline: OUTLINE, light: inner[0], mid: inner[1], dark: rim, slot: rim, locked: false };
+  return { outline: OUTLINE, light: inner[0], mid: inner[1], dark: rim, core: '#ece8ff', locked: false };
 }
 
-/** Tiny pixel lock (bottom-right of coin grid). */
 const LOCK_OFFSETS = [
   [0, 0], [1, 0], [2, 0],
   [0, 1], [2, 1],
@@ -49,32 +48,35 @@ const LOCK_OFFSETS = [
   [1, 3],
 ];
 
-function insideGem(x, y, w, h) {
+/** Bipyramid crystal silhouette (tall diamond, no coin ellipse). */
+function insideCrystal(x, y, w, h) {
   const cx = (w - 1) / 2;
-  const cy = (h - 1) / 2;
-  const nx = Math.abs(x - cx) / Math.max(1, w / 2 - 0.5);
-  const ny = Math.abs(y - cy) / Math.max(1, h / 2 - 0.5);
-  return nx + ny <= 1;
+  const t = y / Math.max(1, h - 1);
+  const reach = t <= 0.5 ? t * 2 : (1 - t) * 2;
+  const halfW = Math.max(1, Math.round((w / 2 - 0.5) * reach));
+  return Math.abs(x - cx) <= halfW;
 }
 
 function isOutline(x, y, w, h) {
-  if (!insideGem(x, y, w, h)) return false;
+  if (!insideCrystal(x, y, w, h)) return false;
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
-    if (!insideGem(x + dx, y + dy, w, h)) return true;
+    if (!insideCrystal(x + dx, y + dy, w, h)) return true;
   }
   return false;
 }
 
-function isSlot(x, y, w, h) {
-  const cx = Math.floor(w / 2);
-  return (x === cx || x === cx - 1) && y >= Math.floor(h * 0.22) && y <= Math.floor(h * 0.78) && insideGem(x, y, w, h);
-}
-
-function fillForPixel(x, y, w, colors) {
-  const t = x / (w - 1);
-  if (t < 0.32) return colors.light;
-  if (t > 0.68) return colors.dark;
-  return colors.mid;
+/** Triangular facets — no vertical coin slot or horizontal banding. */
+function facetFill(x, y, w, h, colors) {
+  const cx = (w - 1) / 2;
+  const cy = (h - 1) / 2;
+  const dx = x - cx;
+  const dy = y - cy;
+  const dist = Math.hypot(dx / Math.max(1, w), dy / Math.max(1, h));
+  if (dist < 0.14) return colors.core;
+  if (dy < -0.6) return dx <= 0 ? colors.light : colors.mid;
+  if (dy < 0.2) return dx < 0 ? colors.light : colors.mid;
+  if (dy < 0.75) return dx <= 0 ? colors.mid : colors.dark;
+  return colors.dark;
 }
 
 const STAR_PIXELS = [
@@ -98,23 +100,21 @@ function starSet(w) {
   return set;
 }
 
-function buildCoinPixels(w, h, tier, mode) {
+function buildSigilPixels(w, h, tier, mode) {
   const colors = tierColors(tier, mode);
   const grid = new Map();
   const star = tier.kind === 'medallion' ? starSet(w) : null;
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (!insideGem(x, y, w, h)) continue;
+      if (!insideCrystal(x, y, w, h)) continue;
       let fill;
       if (isOutline(x, y, w, h)) {
         fill = colors.outline;
       } else if (star?.has(`${x},${y}`)) {
         fill = colors.light;
-      } else if (tier.kind !== 'medallion' && isSlot(x, y, w, h)) {
-        fill = colors.slot;
       } else {
-        fill = fillForPixel(x, y, w, colors);
+        fill = facetFill(x, y, w, h, colors);
       }
       grid.set(`${x},${y}`, fill);
     }
@@ -127,7 +127,7 @@ function buildCoinPixels(w, h, tier, mode) {
     for (const [dx, dy] of LOCK_OFFSETS) {
       const px = lx + dx;
       const py = ly + dy;
-      if (insideGem(px, py, w, h)) grid.set(`${px},${py}`, lockFill);
+      if (insideCrystal(px, py, w, h)) grid.set(`${px},${py}`, lockFill);
     }
   }
 
@@ -150,9 +150,9 @@ export function renderPixelCoin(tier, opts = {}) {
   const idleSpin = opts.idleSpin !== false && mode !== 'locked';
   const isMedallion = tier.kind === 'medallion';
   const gw = isMedallion ? 18 : 14;
-  const gh = isMedallion ? 18 : 16;
+  const gh = isMedallion ? 18 : 18;
   const displayW = Math.round(size * (gw / gh));
-  const pixels = buildCoinPixels(gw, gh, tier, mode === 'next' ? 'earned' : mode);
+  const pixels = buildSigilPixels(gw, gh, tier, mode === 'next' ? 'earned' : mode);
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${gw} ${gh}" width="${displayW}" height="${size}" class="pixel-sigil-svg pixel-coin-svg" shape-rendering="crispEdges" aria-hidden="true">${pixels}</svg>`;
 
@@ -169,8 +169,8 @@ export function renderPixelCoin(tier, opts = {}) {
   const ring =
     mode === 'next'
       ? `<svg class="pixel-coin-progress" viewBox="0 0 36 36" aria-hidden="true">
-      <circle cx="18" cy="18" r="16" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
-      <circle cx="18" cy="18" r="16" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"
+      <circle cx="18" cy="18" r="16" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+      <circle cx="18" cy="18" r="16" fill="none" stroke="#3dffc8" stroke-width="2" stroke-linecap="round"
         stroke-dasharray="${(progress / 100) * 100.5} 100.5" transform="rotate(-90 18 18)"/>
     </svg>`
       : '';
@@ -185,7 +185,7 @@ export function renderChipSvg(tier, opts = {}) {
 
 export async function drawChipOnCanvas(ctx, tier, x, y, size = 96) {
   const isMedallion = tier.kind === 'medallion';
-  const gh = isMedallion ? 18 : 16;
+  const gh = isMedallion ? 18 : 18;
   const gw = isMedallion ? 18 : 14;
   const html = renderPixelCoin(tier, { size: gh * 4, mode: 'earned', idleSpin: false });
   const svgMatch = html.match(/<svg[\s\S]*<\/svg>/);

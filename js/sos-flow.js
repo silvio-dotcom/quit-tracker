@@ -19,7 +19,9 @@ let gameLoop = null;
 let gameTeardown = null;
 let breathOnDone = null;
 let gameOnDone = null;
+let bossHpRaf = null;
 
+const SOS_BOSS_DURATION_SEC = 180;
 const COIN_TIER = BASE_SMOKE_FREE_CHIPS[2] || BASE_SMOKE_FREE_CHIPS[0];
 const GEM_HTML = renderPixelCoin(COIN_TIER, { size: 36, mode: 'earned', idleSpin: false });
 
@@ -32,8 +34,24 @@ function clearTimers() {
   timers = [];
   if (gameLoop) cancelAnimationFrame(gameLoop);
   gameLoop = null;
+  if (bossHpRaf) cancelAnimationFrame(bossHpRaf);
+  bossHpRaf = null;
   gameTeardown?.();
   gameTeardown = null;
+}
+
+function startBossHpDrain() {
+  const fill = $('#sos-boss-hp');
+  if (!fill) return;
+  fill.style.width = '100%';
+  const started = performance.now();
+  const tick = (now) => {
+    const elapsed = (now - started) / 1000;
+    const pct = Math.max(0, 100 - (elapsed / SOS_BOSS_DURATION_SEC) * 100);
+    fill.style.width = `${pct}%`;
+    if (elapsed < SOS_BOSS_DURATION_SEC) bossHpRaf = requestAnimationFrame(tick);
+  };
+  bossHpRaf = requestAnimationFrame(tick);
 }
 
 function updateStepper(step) {
@@ -57,6 +75,7 @@ function showOverlay() {
     el.classList.add('open');
     el.setAttribute('aria-hidden', 'false');
     document.body.classList.add('sos-open');
+    startBossHpDrain();
   }
 }
 

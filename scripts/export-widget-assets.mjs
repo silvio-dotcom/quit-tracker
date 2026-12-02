@@ -50,7 +50,7 @@ const widgetLogo = await sharp({
     width: 96,
     height: 96,
     channels: 4,
-    background: { r: 15, g: 20, b: 25, alpha: 1 },
+    background: { r: 34, g: 29, b: 82, alpha: 1 },
   },
 })
   .composite([{ input: logoBuf, left: 4, top: 4 }])

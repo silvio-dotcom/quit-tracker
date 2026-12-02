@@ -522,6 +522,30 @@
   <div id="sos-overlay" class="sos-overlay" aria-hidden="true" data-step="intro">
     <div class="sos-scene" aria-hidden="false">
       <div class="sos-ground plat-ground" aria-hidden="true"></div>
+      <div class="sos-boss-arena" aria-hidden="true">
+        <svg class="sos-boss-sprite" viewBox="0 0 24 28" width="120" height="140" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="24" height="28" fill="none"/>
+          <rect x="8" y="4" width="8" height="2" fill="#4b4580"/>
+          <rect x="6" y="6" width="12" height="2" fill="#342e62"/>
+          <rect x="4" y="8" width="16" height="4" fill="#120e2e"/>
+          <rect x="6" y="8" width="3" height="2" fill="#ff8a3d"/>
+          <rect x="15" y="8" width="3" height="2" fill="#ff8a3d"/>
+          <rect x="3" y="12" width="18" height="6" fill="#221d52"/>
+          <rect x="2" y="14" width="4" height="2" fill="#c13b20"/>
+          <rect x="18" y="14" width="4" height="2" fill="#c13b20"/>
+          <rect x="5" y="18" width="14" height="2" fill="#ff6b3d"/>
+          <rect x="7" y="20" width="10" height="4" fill="#4b4580"/>
+          <rect x="9" y="24" width="2" height="2" fill="#3dffc8"/>
+          <rect x="13" y="24" width="2" height="2" fill="#3dffc8"/>
+        </svg>
+        <div class="sos-boss-hud">
+          <div class="sos-boss-hp-row">
+            <span class="sos-boss-hp-label">BOSS HP</span>
+            <div class="sos-boss-hp-track"><div class="sos-boss-hp-fill" id="sos-boss-hp" style="width:100%"></div></div>
+          </div>
+          <div class="sos-player-hearts" id="sos-player-hearts" aria-label="Player hearts">♥ ♥ ♥</div>
+        </div>
+      </div>
       <div class="sos-panel">
         <button type="button" id="sos-close" class="sos-close" aria-label="Close rescue flow">✕</button>
         <nav class="sos-stepper" aria-label="Rescue steps">
@@ -554,7 +578,7 @@
           </div>
           <div id="sos-game-arena" class="sos-game-arena">
             <div id="sos-game-floor" class="sos-game-floor" aria-hidden="true"></div>
-            <div id="sos-paddle" class="sos-paddle" aria-hidden="true">🧱</div>
+            <div id="sos-paddle" class="sos-paddle" aria-hidden="true"></div>
           </div>
         </section>
         <section class="sos-step sos-step-reasons">

@@ -3,9 +3,11 @@ import { getCurrentRank, rankMetrics } from './ranks.js';
 import { CURRENCIES } from './constants.js';
 import { buildShareMessage, formatTimeBack } from './share-message.js';
 import { isNativePlatform } from './platform.js';
-import { highestEarnedChip } from './chips.js';
+import { highestEarnedChip, nextChipTarget } from './chips.js';
 import { drawChipOnCanvas } from './chip-art.js';
 import { badgeDisplayTitle } from './achievements.js';
+import { getNextHealthMilestone } from './next-up.js';
+import { xpLevelProgress } from './xp.js';
 import { shareImageNative } from './share-native.js';
 
 export const SHARE_CARD_W = 1080;
@@ -14,9 +16,26 @@ export const SHARE_CARD_H = 1350;
 const FRAME = 64;
 const INSET = 112;
 
+function drawStarfield(ctx, x, y, w, h) {
+  const dots = [
+    [0.12, 0.18, '#ece8ff'],
+    [0.28, 0.42, '#3dffc8'],
+    [0.52, 0.12, '#ff8a3d'],
+    [0.74, 0.28, '#ece8ff'],
+    [0.88, 0.62, '#3dffc8'],
+    [0.22, 0.78, '#ff8a3d'],
+    [0.62, 0.88, '#ece8ff'],
+  ];
+  for (const [px, py, col] of dots) {
+    ctx.fillStyle = col;
+    ctx.fillRect(x + px * w, y + py * h, 3, 3);
+  }
+}
+
 function drawFrame(ctx, w, h) {
   ctx.fillStyle = '#221d52';
   ctx.fillRect(0, 0, w, h);
+  drawStarfield(ctx, 0, 0, w, h);
   ctx.strokeStyle = '#000';
   ctx.lineWidth = 16;
   ctx.strokeRect(FRAME / 2, FRAME / 2, w - FRAME, h - FRAME);
@@ -26,10 +45,36 @@ function drawFrame(ctx, w, h) {
   const ih = h - INSET * 2;
   ctx.fillStyle = '#ece8ff';
   ctx.fillRect(ix, iy, iw, ih);
+  ctx.strokeStyle = '#4b4580';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(ix + 6, iy + 6, iw - 12, ih - 12);
   ctx.strokeStyle = '#ff8a3d';
-  ctx.lineWidth = 12;
-  ctx.strokeRect(ix + 8, iy + 8, iw - 16, ih - 16);
+  ctx.lineWidth = 4;
+  ctx.strokeRect(ix + 14, iy + 14, iw - 28, ih - 28);
   return { ix, iy, iw, ih };
+}
+
+function drawProgressBar(ctx, x, y, width, label, pct) {
+  ctx.textAlign = 'left';
+  ctx.font = '600 20px "Pixelify Sans", system-ui, sans-serif';
+  ctx.fillStyle = '#4b4580';
+  ctx.fillText(label, x, y);
+  const barY = y + 12;
+  const barH = 16;
+  ctx.fillStyle = '#120e2e';
+  ctx.fillRect(x, barY, width, barH);
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x, barY, width, barH);
+  ctx.fillStyle = '#3dffc8';
+  ctx.fillRect(x + 3, barY + 3, Math.max(0, (width - 6) * (pct / 100)), barH - 6);
+  ctx.fillStyle = '#ff8a3d';
+  ctx.fillRect(x + width - 58, barY - 22, 54, 18);
+  ctx.font = '14px "Press Start 2P", monospace';
+  ctx.fillStyle = '#120e2e';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${Math.round(pct)}%`, x + width - 31, barY - 8);
+  ctx.textAlign = 'left';
 }
 
 async function loadPixelFont() {
@@ -153,31 +198,56 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
   const cigs = cigarettesAvoided(state, now);
   const money = formatMoney(moneySaved(state, now), cur, CURRENCIES);
   const timeBack = formatTimeBack(cigs).replace(' of life back', '');
-  const brickY = iy + 290;
+  const brickY = iy + (kind === 'progress' ? 200 : 260);
   const gap = 16;
   const brickW = (iw - gap * 2 - 32) / 3;
-  const brickH = 110;
+  const brickH = 100;
   const bx = ix + 16;
   drawStatBrick(ctx, bx, brickY, brickW, brickH, 'CIGS AVOIDED', cigs.toLocaleString('en-US'));
   drawStatBrick(ctx, bx + brickW + gap, brickY, brickW, brickH, 'MONEY SAVED', money);
   drawStatBrick(ctx, bx + (brickW + gap) * 2, brickY, brickW, brickH, 'TIME BACK', timeBack);
 
-  const artY = brickY + brickH + 56;
+  const rank = getCurrentRank(rankMetrics(state, now));
+  const lvl = xpLevelProgress(state);
+  ctx.font = '22px "Press Start 2P", monospace';
+  ctx.fillStyle = '#120e2e';
+  ctx.textAlign = 'center';
+  ctx.fillText(`LV ${lvl.level} · ${rank.icon} ${rank.name}`, cx, brickY + brickH + 44);
+
+  const artY = brickY + brickH + 72;
   const chip = kind === 'progress' ? highestEarnedChip(state, now) : null;
+  const sigilSize = 220;
   if (chip) {
-    await drawChipOnCanvas(ctx, chip.tier, cx - 90, artY, 180);
+    await drawChipOnCanvas(ctx, chip.tier, cx - sigilSize * 0.45, artY, sigilSize);
   } else {
     ctx.font = '100px "Pixelify Sans", system-ui, sans-serif';
-    ctx.fillText(meta.accentIcon || getCurrentRank(rankMetrics(state, now)).icon, cx, artY + 100);
+    ctx.fillStyle = '#120e2e';
+    ctx.fillText(meta.accentIcon || rank.icon, cx, artY + 120);
+  }
+
+  const nextChip = nextChipTarget(state, now);
+  const chipPct = nextChip ? Math.round(nextChip.progress) : 100;
+  const chipLabel = nextChip ? `Next sigil: ${nextChip.tier.label}` : 'All sigils earned';
+  drawProgressBar(ctx, ix + 24, artY + sigilSize + 24, iw - 48, chipLabel, chipPct);
+
+  const health = getNextHealthMilestone(state, now);
+  ctx.font = '600 24px "Pixelify Sans", system-ui, sans-serif';
+  ctx.fillStyle = '#2ab89a';
+  ctx.textAlign = 'center';
+  if (health) {
+    const mins = Math.ceil(health.remainingMs / 60000);
+    ctx.fillText(`Health boost next: ${health.title} (~${mins}m)`, cx, artY + sigilSize + 78);
+  } else {
+    ctx.fillText('Health boost: milestones unlocked', cx, artY + sigilSize + 78);
   }
 
   if (kind === 'rank') {
     ctx.font = '600 26px "Pixelify Sans", system-ui, sans-serif';
-    ctx.fillStyle = '#111';
-    ctx.fillText(`Current rank: ${meta.rankName}`, cx, artY + 220);
+    ctx.fillStyle = '#ff8a3d';
+    ctx.fillText(`Rank up: ${meta.rankName}`, cx, artY + sigilSize + 112);
   }
 
-  drawWordmark(ctx, cx, iy + ih - 48);
+  drawWordmark(ctx, cx, iy + ih - 40);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {

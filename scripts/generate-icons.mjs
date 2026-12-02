@@ -17,9 +17,9 @@ async function png(size, outPath, padding = 0) {
       bottom: padding,
       left: padding,
       right: padding,
-      background: { r: 15, g: 20, b: 25, alpha: 1 },
+      background: { r: 34, g: 29, b: 82, alpha: 1 },
     })
-    .resize(size, size)
+    .resize(size, size, { kernel: sharp.kernel.nearest })
     .png()
     .toBuffer();
   fs.writeFileSync(outPath, buf);

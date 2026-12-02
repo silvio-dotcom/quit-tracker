@@ -82,7 +82,7 @@ export function renderPlataformasStage(state, now = Date.now()) {
   const atMax = isAtMaxChip(state, now);
   const coinSize = 49;
   let coinHtml = '';
-  const spin = !shouldReduceMotion(state);
+  const spin = false;
   if (earned) {
     coinHtml = renderPixelCoin(earned.tier, { size: coinSize, mode: 'earned', idleSpin: spin });
   } else if (next) {

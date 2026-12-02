@@ -71,13 +71,26 @@ body.arcade-world .plat-pipe-rank .pipe,
 }
 
 body.arcade-world .plat-brick {
-  background: var(--arcade-night);
-  border-color: var(--arcade-mint);
-  box-shadow: 3px 3px 0 #000, inset 0 0 0 2px var(--arcade-ember-dark);
+  background: var(--arcade-night-mid);
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  background-image: none;
+  padding: 5px;
 }
 
 body.arcade-world .plat-bricks--three .plat-brick .in {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--arcade-cream);
+  border: 2px solid #000;
+}
+
+body.arcade-world .plat-bricks--three .plat-brick .k {
+  color: #4b4580;
+  font-size: 0.5rem;
+}
+
+body.arcade-world .plat-bricks--three .plat-brick .v,
+body.arcade-world .plat-bricks--three .plat-brick .v.px {
+  color: #120e2e;
 }
 
 body.arcade-world .plat-path .blk i.q {
@@ -535,10 +548,21 @@ body.arcade-world .plat-ground {
   margin: 0 auto;
   height: calc(96px + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
-  background: var(--plat-brick);
-  border-top: 4px solid #000;
-  background-image: linear-gradient(#000 3px, transparent 3px), linear-gradient(90deg, #000 3px, transparent 3px);
-  background-size: 32px 32px;
+  background-color: var(--arcade-night);
+  border-top: 4px solid var(--arcade-mint);
+  box-shadow: 0 -4px 0 var(--arcade-ember-dark), inset 0 12px 0 rgba(61, 255, 200, 0.08);
+  background-image:
+    radial-gradient(circle at 12% 40%, rgba(236, 232, 255, 0.35) 1px, transparent 1.5px),
+    radial-gradient(circle at 38% 72%, rgba(61, 255, 200, 0.4) 1px, transparent 1.5px),
+    radial-gradient(circle at 68% 30%, rgba(255, 138, 61, 0.35) 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 58%, rgba(236, 232, 255, 0.3) 1px, transparent 1.5px),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 7px,
+      rgba(42, 184, 154, 0.06) 7px,
+      rgba(42, 184, 154, 0.06) 8px
+    );
   z-index: 20;
   pointer-events: none;
 }
@@ -573,8 +597,9 @@ body.arcade-world .nav-btn {
 }
 
 body.arcade-world .nav-btn.active {
-  background: var(--plat-gold);
-  box-shadow: inset 0 -4px 0 var(--plat-brick);
+  background: var(--arcade-ember);
+  color: #120e2e;
+  box-shadow: inset 0 -4px 0 var(--arcade-night);
 }
 
 body.arcade-world .nav-btn .pixel-nav-icon {
@@ -617,6 +642,7 @@ body.arcade-world .modal-panel h2 {
 }
 
 body.arcade-world [data-view='more'] .card.form-card,
+body.arcade-world [data-view='more'] .card.row-actions,
 body.arcade-world .a11y-card,
 body.arcade-world .buddy-card,
 body.arcade-world .reminders-card,
@@ -665,6 +691,47 @@ body.arcade-world .a11y-card .a11y-help {
   margin: 10px 0 0;
   overflow: visible;
   white-space: normal;
+}
+
+body.arcade-world .a11y-card .toggle-row.plat-toggle {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+body.arcade-world .a11y-card .toggle-row.plat-toggle > span {
+  flex: 1 1 auto;
+  text-align: left;
+  order: 1;
+}
+
+body.arcade-world .a11y-card .toggle-row.plat-toggle input[type='checkbox'] {
+  flex: 0 0 auto;
+  order: 2;
+  margin-left: auto;
+}
+
+body.arcade-world .pixel-sigil-spin,
+body.arcade-world .pixel-coin-spin {
+  animation: sigil-idle-float 2.8s ease-in-out infinite;
+  transform: none;
+}
+
+@keyframes sigil-idle-float {
+  0%,
+  100% {
+    transform: translateY(0);
+    filter: brightness(1);
+  }
+  50% {
+    transform: translateY(-4px);
+    filter: brightness(1.06);
+  }
 }
 
 .plat-segmented {
@@ -1168,9 +1235,81 @@ body.arcade-world .toggle-row input[type='checkbox'] {
 
 .sos-scene {
   position: relative;
-  min-height: 100%;
-  padding-top: calc(var(--safe-top, 0px) + 8px);
-  padding-bottom: calc(var(--safe-bottom, 0px) + 72px);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: calc(var(--safe-top, 0px) + 48px) 12px calc(var(--safe-bottom, 0px) + 80px);
+  box-sizing: border-box;
+}
+
+.sos-boss-arena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  flex: 0 0 auto;
+  z-index: 2;
+}
+
+.sos-boss-sprite {
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 #000);
+}
+
+.sos-boss-hud {
+  width: 100%;
+  padding: 0 8px;
+}
+
+.sos-boss-hp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sos-boss-hp-label {
+  font: 8px/1.2 'Press Start 2P', monospace;
+  color: #ece8ff;
+  text-shadow: 2px 2px 0 #000;
+  flex: none;
+}
+
+.sos-boss-hp-track {
+  flex: 1;
+  height: 14px;
+  border: 3px solid #000;
+  background: #120e2e;
+  box-shadow: inset 0 0 0 2px #4b4580;
+}
+
+.sos-boss-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff6b3d 0%, #c13b20 100%);
+  transition: width 0.35s linear;
+}
+
+.sos-player-hearts {
+  margin-top: 6px;
+  text-align: center;
+  font: 18px/1 'Press Start 2P', monospace;
+  color: #ff8a3d;
+  letter-spacing: 0.25em;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.sos-overlay .sos-panel {
+  flex: 0 1 auto;
+  width: 100%;
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  background: var(--arcade-cream);
+  border: 4px solid #000;
+  box-shadow: 6px 6px 0 #000;
 }
 
 .sos-cloud {
@@ -1189,12 +1328,10 @@ body.arcade-world .toggle-row input[type='checkbox'] {
 
 .sos-panel {
   position: relative;
-  z-index: 2;
-  margin: 0 12px 16px;
+  z-index: 3;
+  margin: 0;
   padding: 14px 12px 20px;
   max-width: 420px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 .sos-title {
@@ -1369,10 +1506,16 @@ body.arcade-world .toggle-row input[type='checkbox'] {
   right: 0;
   bottom: 0;
   height: 48px;
-  background: var(--plat-brick);
-  border-top: 4px solid #000;
-  background-image: linear-gradient(#000 2px, transparent 2px), linear-gradient(90deg, #000 2px, transparent 2px);
-  background-size: 24px 12px;
+  background: var(--arcade-night);
+  border-top: 4px solid var(--arcade-mint);
+  box-shadow: inset 0 8px 0 rgba(61, 255, 200, 0.12);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 6px,
+    rgba(75, 69, 128, 0.25) 6px,
+    rgba(75, 69, 128, 0.25) 7px
+  );
 }
 
 .sos-paddle {
@@ -1380,10 +1523,9 @@ body.arcade-world .toggle-row input[type='checkbox'] {
   bottom: 44px;
   width: 48px;
   height: 24px;
-  font-size: 20px;
-  line-height: 1;
-  text-align: center;
-  filter: drop-shadow(2px 2px 0 #000);
+  background: linear-gradient(180deg, #3dffc8 0%, #2ab89a 100%);
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
   pointer-events: none;
   z-index: 3;
 }
@@ -1694,6 +1836,10 @@ html.qt-large-text {
 
 html.qt-reduce-motion .rank-up-burst,
 html.qt-reduce-motion .rank-up-icon,
+body.arcade-world.sos-open .sos-boss-arena {
+  animation: none;
+}
+
 html.qt-reduce-motion .pixel-sigil-spin,
 html.qt-reduce-motion .pixel-coin-spin,
 html.qt-reduce-motion .chips-path-grid .chips-grid-item.chips-grid-item--next {
