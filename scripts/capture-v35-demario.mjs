@@ -92,7 +92,7 @@ async function shot(name, fn) {
 }
 
 await shot('home', async () => {
-  await page.evaluate(() => window.scrollTo(0, 280));
+  await page.evaluate(() => window.scrollTo(0, 0));
 });
 
 await page.locator('[data-nav="rank"]').click();
@@ -142,37 +142,39 @@ if (fs.existsSync(widgetSrc)) {
   console.log('wrote', widgetDst);
 }
 
-const cellW = VP.width * DPR;
-const cellH = VP.height * DPR;
-const pad = 20;
-const labelH = 44;
+const thumbW = 260;
+const thumbH = Math.round((VP.height * thumbW) / VP.width);
+const pad = 16;
+const labelH = 28;
 const cols = 3;
 const rows = Math.ceil(shots.length / cols);
-const sheetW = pad * 2 + cols * cellW + (cols - 1) * pad;
-const sheetH = pad * 2 + rows * (cellH + labelH) + (rows - 1) * pad;
+const sheetW = pad * 2 + cols * thumbW + (cols - 1) * pad;
+const sheetH = pad * 2 + rows * (thumbH + labelH) + (rows - 1) * pad;
 const composites = [];
 for (let i = 0; i < shots.length; i += 1) {
   const c = i % cols;
   const r = Math.floor(i / cols);
-  const left = pad + c * (cellW + pad);
-  const top = pad + r * (cellH + labelH + pad) + labelH;
-  composites.push({ input: shots[i].file, left, top });
+  const left = pad + c * (thumbW + pad);
+  const top = pad + r * (thumbH + labelH + pad) + labelH;
+  const thumb = await sharp(shots[i].file).resize(thumbW, thumbH, { fit: 'cover' }).png().toBuffer();
+  composites.push({ input: thumb, left, top });
   const label = shots[i].name.replace(/-/g, ' ');
   const svg = Buffer.from(
-    `<svg width="${cellW}" height="${labelH}"><text x="0" y="30" font-family="system-ui,sans-serif" font-size="26" font-weight="600" fill="#1a2332">${label}</text></svg>`
+    `<svg width="${thumbW}" height="${labelH}"><text x="0" y="20" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#1a2332">${label}</text></svg>`
   );
   composites.push({ input: svg, left, top: top - labelH });
 }
-const contact = path.join(out, 'v35-demario-contact.png');
+const contact = path.join(out, 'v35-demario-contact.jpg');
 await sharp({
   create: {
     width: sheetW,
     height: sheetH,
-    channels: 4,
-    background: { r: 228, g: 236, b: 248, alpha: 1 },
+    channels: 3,
+    background: { r: 228, g: 236, b: 248 },
   },
 })
   .composite(composites)
-  .png()
+  .jpeg({ quality: 88, mozjpeg: true })
   .toFile(contact);
-console.log('wrote', contact);
+const contactStat = fs.statSync(contact);
+console.log('wrote', contact, `(${Math.round(contactStat.size / 1024)} KB)`);

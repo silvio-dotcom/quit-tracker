@@ -34,7 +34,7 @@ export function renderDailyMissionCard(state, now = Date.now()) {
   const streak = computeMissionStreak(state, new Date(now));
   card.innerHTML = `
     <div class="plat-mission-inner${done ? ' done' : ''}">
-      <div class="plat-mission-q" aria-hidden="true">${done ? '✓' : '?'}</div>
+      <div class="plat-mission-icon" aria-hidden="true">${done ? '✓' : '📋'}</div>
       <div class="plat-mission-body">
         <p class="plat-mission-k">DAILY MISSION</p>
         <p class="plat-mission-text">${escapeHtml(mission.text)}</p>
