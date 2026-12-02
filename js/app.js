@@ -1,5 +1,10 @@
 import { CURRENCIES } from './constants.js';
-import { loadState, saveState, exportJson, importJson } from './storage.js';
+import { loadState, saveState, uid } from './storage.js';
+import { exportBackup, importBackupFile, touchBackupExported, maybeWeeklyBackupReminder } from './backup.js';
+import { bindSosFlow, handleSosDeepLink } from './sos-flow.js';
+import { bindSlipUi } from './slip-ui.js';
+import { bindReasonsUi, renderReasonsEditor } from './reasons-ui.js';
+import { formatStreakSinceSlipLine } from './journal.js';
 import {
   msSinceQuit,
   cigarettesAvoided,
@@ -147,7 +152,7 @@ function renderHealthHome(now = Date.now()) {
           .map(
             (m) => `<li class="health-recent-item">
           <span class="health-recent-title">✓ ${escapeHtml(m.displayBenefit)}</span>
-          <a class="health-source-inline" href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Fuente: ${escapeHtml(m.source.name)}</a>
+          <a class="health-source-inline" href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Source: ${escapeHtml(m.source.name)}</a>
         </li>`
           )
           .join('')
@@ -167,8 +172,8 @@ function renderHealthHome(now = Date.now()) {
           <span class="health-title">${escapeHtml(m.displayBenefit)}</span>
           <span class="health-pct">${m.done ? '✓' : `${Math.round(m.progress)}%`}</span>
         </div>
-        <p class="health-at muted small">a los ${escapeHtml(m.title)}</p>
-        <p class="health-source"><a href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Fuente: ${escapeHtml(m.source.name)}</a></p>
+        <p class="health-at muted small">at ${escapeHtml(m.title)}</p>
+        <p class="health-source"><a href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Source: ${escapeHtml(m.source.name)}</a></p>
         <div class="progress-track"><div class="progress-fill" style="width:${m.progress}%"></div></div>
       </article>`;
 
@@ -178,12 +183,12 @@ function renderHealthHome(now = Date.now()) {
           <span class="health-title">${escapeHtml(m.displayBenefit)}</span>
           <span class="health-pct">${m.done ? '✓' : ''}</span>
         </div>
-        <p class="health-at muted small">a los ${escapeHtml(m.title)}</p>
-        <p class="health-source"><a href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Fuente: ${escapeHtml(m.source.name)}</a></p>
+        <p class="health-at muted small">at ${escapeHtml(m.title)}</p>
+        <p class="health-source"><a href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Source: ${escapeHtml(m.source.name)}</a></p>
       </article>`;
 
     const longBlock = longTerm.length
-      ? `<h3 class="health-longterm-heading pixel-label">Largo plazo</h3>${longTerm.map(renderLong).join('')}`
+      ? `<h3 class="health-longterm-heading pixel-label">Long term</h3>${longTerm.map(renderLong).join('')}`
       : '';
 
     full.innerHTML = `${nearTerm.map(renderNear).join('')}${longBlock}`;
@@ -207,7 +212,9 @@ function renderRankPreview(now = Date.now()) {
       : 'You reached the top rank.';
   }
   const streaks = $('#rank-dash-streaks');
-  if (streaks) streaks.textContent = `Current streak: ${formatStreakDisplay(state, now)}`;
+  if (streaks) {
+    streaks.textContent = `Total: ${formatStreakDisplay(state, now)} · ${formatStreakSinceSlipLine(state, now)}`;
+  }
 }
 
 function renderDashboard() {
@@ -238,7 +245,8 @@ function renderDashboard() {
       )
       .join('');
   }
-  setText('#stat-streak', formatStreakDisplay(state, now));
+  const slipLine = formatStreakSinceSlipLine(state, now);
+  setText('#stat-streak', state.slips?.length ? slipLine : formatStreakDisplay(state, now));
   const nextUp = $('#next-up-body');
   if (nextUp) nextUp.innerHTML = buildNextUpHtml(state, now, escapeHtml);
   renderRankPreview(now);
@@ -261,7 +269,10 @@ function renderRank() {
   setText('#rank-hero-icon', rank.icon);
   setText('#rank-hero-name', rank.name);
   setText('#rank-hero-tag', rank.tagline);
-  setText('#rank-current-streak', formatStreakDisplay(state, now));
+  setText(
+    '#rank-current-streak',
+    state.slips?.length ? formatStreakSinceSlipLine(state, now) : formatStreakDisplay(state, now)
+  );
   setWidth('#rank-hero-bar', `${pct}%`);
   setText(
     '#rank-hero-next',
@@ -337,7 +348,11 @@ function renderMore() {
   $('#settings-currency').innerHTML = Object.entries(CURRENCIES)
     .map(([k, v]) => `<option value="${k}" ${p.currency === k ? 'selected' : ''}>${k}</option>`)
     .join('');
-  setText('#stats-current', formatStreakDisplay(state));
+  setText('#stats-total-streak', formatStreakDisplay(state));
+  setText('#stats-current', formatStreakSinceSlipLine(state));
+  renderReasonsEditor(state);
+  const weekly = $('#toggle-weekly-backup');
+  if (weekly) weekly.checked = Boolean(state.weeklyBackupReminder);
   const toggle = $('#toggle-milestone-alerts');
   if (toggle) toggle.checked = Boolean(state.milestoneAlertsEnabled);
   setText('#milestone-alerts-help', MILESTONE_ALERTS_HELP);
@@ -349,8 +364,10 @@ function openSetupWizard() {
 }
 
 function startOverAfterSmoking() {
-  const msg = 'This will reset your quit date to now and start a fresh attempt. Continue?';
+  const msg =
+    'FULL RESET: Sets your quit date to now. Medals and coins will follow the new quit date from this moment.\n\nThis is different from “I slipped,” which keeps your total smoke-free time.\n\nContinue with full reset?';
   if (!confirm(msg)) return;
+  if (!confirm('Last chance — reset quit date to right now?')) return;
   state.profile.quitDate = new Date().toISOString();
   state.seenRanks = ['rookie'];
   persist();
@@ -393,6 +410,25 @@ function bindEvents() {
     renderHealthHome();
   });
   $('#btn-start-over')?.addEventListener('click', startOverAfterSmoking);
+  bindSosFlow({
+    getState: () => state,
+    persist,
+    toast,
+    uid,
+    onComplete: () => renderDashboard(),
+  });
+  bindSlipUi({
+    getState: () => state,
+    persist,
+    toast,
+    uid,
+    onAfter: () => renderDashboard(),
+  });
+  bindReasonsUi({ getState: () => state, persist, toast });
+  $('#toggle-weekly-backup')?.addEventListener('change', (e) => {
+    state.weeklyBackupReminder = e.target.checked;
+    persist();
+  });
   $('#btn-open-setup')?.addEventListener('click', openSetupWizard);
   bindSharePreviewUi(() => state, toast);
   bindChipsUi(() => state, escapeHtml);
@@ -451,16 +487,30 @@ function bindEvents() {
     toast('Settings saved');
   });
 
-  $('#btn-export')?.addEventListener('click', () => exportJson(state));
+  $('#btn-export')?.addEventListener('click', async () => {
+    try {
+      await exportBackup(state);
+      touchBackupExported(state);
+      persist();
+      toast('Backup exported');
+    } catch {
+      toast('Could not export backup');
+    }
+  });
   $('#import-file')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      state = await importJson(file);
+      state = await importBackupFile(file, {
+        confirmOverwrite: () =>
+          Promise.resolve(
+            confirm('Replace all on-device data with this backup? This cannot be undone.')
+          ),
+      });
       renderAll();
       toast('Backup imported');
-    } catch {
-      toast('Could not import file');
+    } catch (err) {
+      if (String(err?.message) !== 'cancelled') toast('Could not import file');
     }
     e.target.value = '';
   });
@@ -518,6 +568,14 @@ export function initApp() {
     refreshMilestoneSchedules(state).catch(() => {});
     syncWidgetSnapshot(state).catch(() => {});
   });
+  const App = window.Capacitor?.Plugins?.App;
+  App?.addListener?.('appUrlOpen', (ev) => {
+    const url = ev?.url || '';
+    if (/sos/i.test(url)) handleSosDeepLink();
+  });
+  if (typeof window.__QT_OPEN_SOS__ === 'boolean' && window.__QT_OPEN_SOS__) {
+    setTimeout(() => handleSosDeepLink(), 300);
+  }
   migrateBadgeNotificationsV9();
   const now = Date.now();
   migrateCelebrationsV14(state, now, persist);
@@ -527,7 +585,9 @@ export function initApp() {
   syncWidgetSnapshot(state, now).catch(() => {});
   startTicker();
   showView('home');
+  maybeWeeklyBackupReminder(state, toast);
   window.__QT_APP_READY__ = true;
+  window.handleSosDeepLink = handleSosDeepLink;
 }
 
 if (document.readyState === 'loading') {

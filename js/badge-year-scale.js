@@ -3,6 +3,7 @@ import {
   CIGS_SPECS,
   MONEY_SPECS,
   TIMEBACK_SPECS,
+  CRAVING_ACHIEVEMENTS,
 } from './achievements-catalog.js';
 import { cigarettesAvoided, moneySaved } from './stats.js';
 import { formatLocaleNumber } from './locale.js';
@@ -306,7 +307,7 @@ export function buildAchievementsForProfile(profile) {
     const a = byId.get(spec.id);
     if (a) ordered.push(a);
   }
-  return [...TIME_ACHIEVEMENTS, ...ordered];
+  return [...TIME_ACHIEVEMENTS, ...ordered, ...CRAVING_ACHIEVEMENTS];
 }
 
 export function maxBadgeHorizonMs(state, now = Date.now()) {

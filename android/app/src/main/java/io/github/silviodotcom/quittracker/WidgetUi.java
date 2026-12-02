@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
@@ -54,6 +55,7 @@ public final class WidgetUi {
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_quit_tracker);
         bindLaunchIntent(context, views, widgetId);
+        bindSosIntent(context, views, widgetId);
 
         views.setImageViewResource(R.id.widget_logo, R.drawable.widget_logo);
         views.setImageViewBitmap(R.id.widget_brand, WidgetPixelText.line(context, "SMOKE FREE", 6f, COLOR_BRAND, textWidthPx, scale));
@@ -155,6 +157,15 @@ public final class WidgetUi {
         PendingIntent pi = PendingIntent.getActivity(context, widgetId, launch, flags);
         views.setOnClickPendingIntent(R.id.widget_root, pi);
     }
+
+  private static void bindSosIntent(Context context, RemoteViews views, int widgetId) {
+    Intent sos = new Intent(context, MainActivity.class);
+    sos.setData(Uri.parse("quittracker://sos"));
+    sos.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+    PendingIntent pi = PendingIntent.getActivity(context, widgetId + 90000, sos, flags);
+    views.setOnClickPendingIntent(R.id.widget_logo, pi);
+  }
 
     private static int widgetMinWidthDp(Context context, AppWidgetManager mgr, int widgetId) {
         Bundle options = mgr.getAppWidgetOptions(widgetId);

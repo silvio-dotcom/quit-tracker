@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+import { defaultState } from '../js/constants.js';
+import { normalizeState } from '../js/storage.js';
+import { serializeBackup, validateBackupPayload } from '../js/backup.js';
+import { addCravingLog, addSlip } from '../js/journal.js';
+import { uid } from '../js/storage.js';
+
+const state = { ...defaultState(), journalMigrationV32: true };
+state.profile.quitDate = new Date().toISOString();
+state.reasons = [{ id: '1', text: 'For my kids' }];
+addCravingLog(state, { intensity: 5, trigger: 'Stress', beaten: true }, uid);
+addSlip(state, 1, uid);
+
+const json = serializeBackup(state);
+const parsed = JSON.parse(json);
+const check = validateBackupPayload(parsed);
+if (!check.ok) throw new Error(check.error);
+const merged = normalizeState(parsed);
+if (!merged.reasons?.length) throw new Error('reasons round trip');
+if (!merged.cravings?.length) throw new Error('cravings round trip');
+if (!merged.slips?.length) throw new Error('slips round trip');
+if (merged.profile.quitDate !== state.profile.quitDate) throw new Error('profile round trip');
+
+console.log('backup round trip OK');

@@ -20,6 +20,7 @@ import {
   moneySaved,
   msForCigaretteTarget,
 } from './stats.js';
+import { cravingsBeatenCount } from './journal.js';
 import { formatLocaleDate, formatLocaleNumber } from './locale.js';
 
 const MS_PER_HOUR = 60 * 60 * 1000;
@@ -70,6 +71,7 @@ export function metricsForBadges(state, now = Date.now()) {
     cigarettes: cigarettesAvoided(state, now),
     money: moneySaved(state, now),
     currency: state.profile.currency,
+    cravingsBeat: cravingsBeatenCount(state),
   };
 }
 
@@ -83,6 +85,8 @@ export function isBadgeUnlocked(achievement, metrics, state) {
       return metrics.money >= (achievement.amount ?? 0);
     case 'timeback':
       return timeRegainedMs(metrics) >= (achievement.regainedMinutes ?? 0) * MS_PER_MIN;
+    case 'craving':
+      return metrics.cravingsBeat >= (achievement.count ?? 1);
     default:
       return false;
   }
@@ -107,6 +111,10 @@ export function badgeProgress(achievement, metrics, state) {
     case 'timeback':
       current = timeRegainedMs(metrics);
       target = (achievement.regainedMinutes ?? 1) * MS_PER_MIN;
+      break;
+    case 'craving':
+      current = metrics.cravingsBeat;
+      target = achievement.count ?? 1;
       break;
     default:
       break;
@@ -219,6 +227,9 @@ export function estimateUnlockTime(achievement, state) {
     const cigsNeeded = (achievement.regainedMinutes ?? 0) / TIME_BACK_MINUTES_PER_CIG;
     const at = Math.min(quit + msForCigaretteTarget(cigsNeeded, cpd), capAt);
     return new Date(at).toISOString();
+  }
+  if (achievement.category === 'craving') {
+    return null;
   }
   return null;
 }

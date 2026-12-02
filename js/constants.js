@@ -204,6 +204,7 @@ export const BADGE_CATEGORIES = [
   { id: 'cigs', label: 'Cigarettes', emoji: '🚭' },
   { id: 'money', label: 'Money', emoji: '💰' },
   { id: 'timeback', label: 'Time back', emoji: '⏳' },
+  { id: 'craving', label: 'Cravings', emoji: '🆘' },
 ];
 
 /** Maps pre–v9 achievement ids to current ids; streak badges removed. */
@@ -229,7 +230,7 @@ export const ACHIEVEMENT_IDS = new Set(allBadgeTemplateIds());
 
 export function defaultState() {
   return {
-    version: 3,
+    version: 6,
     profile: {
       displayName: 'Silvio',
       quitDate: null,
@@ -246,5 +247,12 @@ export function defaultState() {
     milestoneAlertsEnabled: false,
     celebrationMigrationV14: false,
     chipCelebrationMigrationV17: false,
+    journalMigrationV32: false,
+    reasons: [],
+    cravings: [],
+    slips: [],
+    weeklyBackupReminder: false,
+    lastBackupAt: null,
+    lastBackupReminderAt: null,
   };
 }

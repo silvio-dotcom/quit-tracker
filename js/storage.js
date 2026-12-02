@@ -1,6 +1,7 @@
 import { STORAGE_KEY, defaultState } from './constants.js';
 import { migrateSeenAchievementIds, migrateAchievementUnlocks } from './achievements.js';
 import { syncWidgetSnapshot } from './widget-sync.js';
+import { normalizeReasons, normalizeCravings, normalizeSlips } from './journal.js';
 
 export function normalizeState(parsed) {
   const base = defaultState();
@@ -20,6 +21,13 @@ export function normalizeState(parsed) {
     milestoneAlertsEnabled: Boolean(parsed.milestoneAlertsEnabled),
     celebrationMigrationV14: Boolean(parsed.celebrationMigrationV14),
     chipCelebrationMigrationV17: Boolean(parsed.chipCelebrationMigrationV17),
+    journalMigrationV32: Boolean(parsed.journalMigrationV32),
+    reasons: normalizeReasons(parsed.reasons),
+    cravings: normalizeCravings(parsed.cravings),
+    slips: normalizeSlips(parsed.slips),
+    weeklyBackupReminder: Boolean(parsed.weeklyBackupReminder),
+    lastBackupAt: parsed.lastBackupAt || null,
+    lastBackupReminderAt: parsed.lastBackupReminderAt || null,
   };
 }
 

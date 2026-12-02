@@ -34,6 +34,7 @@ for (const p of profiles) {
   const statuses = badgeStatuses(state, now);
   const quitMs = new Date(quit).getTime();
   for (const s of statuses) {
+    if (s.achievement.category === 'craving') continue;
     const iso = estimateUnlockTime(s.achievement, state);
     if (!iso) {
       console.error(`${p.label}: missing unlock time for ${s.achievement.id}`);

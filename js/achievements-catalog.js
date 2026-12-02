@@ -82,11 +82,40 @@ export const TIMEBACK_SPECS = [
   { id: 'timeback-year', yearFraction: 1, icon: '🎉' },
 ];
 
+/** Cravings beaten — not scaled to profile. */
+export const CRAVING_ACHIEVEMENTS = [
+  {
+    id: 'craving-first',
+    category: 'craving',
+    icon: '🆘',
+    title: 'First craving beaten',
+    desc: 'You rode out your first urge.',
+    count: 1,
+  },
+  {
+    id: 'craving-10',
+    category: 'craving',
+    icon: '🔥',
+    title: '10 cravings beaten',
+    desc: 'Ten battles won.',
+    count: 10,
+  },
+  {
+    id: 'craving-50',
+    category: 'craving',
+    icon: '👑',
+    title: '50 cravings beaten',
+    desc: 'A true craving champion.',
+    count: 50,
+  },
+];
+
 export function allBadgeTemplateIds() {
   return [
     ...TIME_ACHIEVEMENTS.map((a) => a.id),
     ...CIGS_SPECS.map((a) => a.id),
     ...MONEY_SPECS.map((a) => a.id),
     ...TIMEBACK_SPECS.map((a) => a.id),
+    ...CRAVING_ACHIEVEMENTS.map((a) => a.id),
   ];
 }

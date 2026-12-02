@@ -362,7 +362,7 @@ const browser = await chromium.launch();
 for (const sc of scenarios) {
   const model = widgetModel(sc.ms);
   for (const sz of sizes) {
-    const name = `v31-widget-${sz.suffix}-${sc.tag}.png`;
+    const name = `v32-widget-${sz.suffix}-${sc.tag}.png`;
     const outPath = path.join(out, name);
     const page = await browser.newPage({
       viewport: { width: sz.outW + 40, height: sz.outH + 40 },
@@ -391,10 +391,10 @@ for (const sc of scenarios) {
 }
 await browser.close();
 
-const previewSrc = path.join(out, 'v31-widget-4x2-45d.png');
+const previewSrc = path.join(out, 'v32-widget-4x2-45d.png');
 fs.mkdirSync(repoArtifacts, { recursive: true });
 fs.copyFileSync(previewSrc, path.join(drawable, 'widget_preview.png'));
-fs.copyFileSync(previewSrc, path.join(out, 'v31-widget-preview.png'));
-fs.copyFileSync(previewSrc, path.join(repoArtifacts, 'widget-v31-plataformas.png'));
+fs.copyFileSync(previewSrc, path.join(out, 'v32-widget-preview.png'));
+fs.copyFileSync(previewSrc, path.join(repoArtifacts, 'widget-v32-plataformas.png'));
 assertPngNotBlank(path.join(drawable, 'widget_preview.png'));
-console.log('saved v31 widget mocks + widget_preview.png + artifacts/widget-v31-plataformas.png');
+console.log('saved v32 widget mocks + widget_preview.png + artifacts/widget-v32-plataformas.png');

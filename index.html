@@ -12,9 +12,9 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/styles.css?v=31" />
-  <link rel="stylesheet" href="css/plataformas-theme.css?v=31" />
-  <link rel="stylesheet" href="css/pixel-theme.css?v=31" />
+  <link rel="stylesheet" href="css/styles.css?v=32" />
+  <link rel="stylesheet" href="css/plataformas-theme.css?v=32" />
+  <link rel="stylesheet" href="css/pixel-theme.css?v=32" />
   <style>
     html.qt-native-android #btn-install-header,
     html.qt-native-android [data-install-ui],
@@ -22,7 +22,7 @@
       display: none !important;
     }
   </style>
-  <script>window.__QT_BUILD__ = '31';</script>
+  <script>window.__QT_BUILD__ = '32';</script>
   <script src="capacitor.js"></script>
   <script>
     (function () {
@@ -42,7 +42,7 @@
       if (native) document.documentElement.classList.add('qt-native-android');
       if (!native) {
         var s = document.createElement('script');
-        s.src = 'js/sw-register.js?v=31';
+        s.src = 'js/sw-register.js?v=32';
         document.head.appendChild(s);
       }
     })();
@@ -121,10 +121,17 @@
           <div class="k" id="plat-health-kicker">1-UP! HEALTH</div>
           <p id="plat-health-body"></p>
         </div>
+        <button type="button" id="btn-sos" class="plat-sos-btn" aria-label="Craving SOS — 3 minute rescue">SOS</button>
+        <div class="plat-craving-row card">
+          <span class="pixel-label">Cravings beaten</span>
+          <strong id="plat-craving-wins" class="plat-craving-wins">0</strong>
+          <p id="plat-slip-streak" class="muted small plat-slip-streak"></p>
+        </div>
         <div class="plat-pipe-rank" id="plat-pipe-rank"></div>
         <div class="plat-home-actions">
           <button type="button" id="btn-share-progress" class="btn ghost full">Share my progress</button>
-          <button type="button" id="btn-start-over" class="btn danger full">I smoked — start over</button>
+          <button type="button" id="btn-i-slipped" class="btn ghost full">I slipped</button>
+          <button type="button" id="btn-start-over" class="btn danger ghost full plat-reset-btn">Full reset — I smoked, start over</button>
         </div>
         <div class="plat-legacy-fold">
         <p id="home-level-pill" class="home-level-row" aria-live="polite"></p>
@@ -243,16 +250,32 @@
           <button type="button" id="btn-install-more" class="btn ghost full">Add to Home Screen</button>
         </div>
 
+        <h2 class="section-title">My reasons</h2>
+        <div class="card form-card">
+          <p class="muted small">Up to 5 short reminders for SOS mode (optional).</p>
+          <div id="reasons-editor" class="reasons-editor"></div>
+          <button type="button" id="btn-save-reasons" class="btn full">Save reasons</button>
+        </div>
+
         <h2 class="section-title">Streaks</h2>
         <div class="card">
-          <p>Current streak: <strong id="stats-current">0 days</strong></p>
+          <p>Total smoke-free (quit date): <strong id="stats-total-streak">0 days</strong></p>
+          <p>Since last slip: <strong id="stats-current">0 days</strong></p>
+          <p class="muted small">Ranks, coins, and medals use total time unless you run a full reset.</p>
         </div>
 
         <h2 class="section-title">Backup</h2>
+        <div class="card form-card">
+          <label class="toggle-row">
+            <span>Weekly backup reminder</span>
+            <input type="checkbox" id="toggle-weekly-backup" />
+          </label>
+          <p class="muted small">Includes quit settings, slips, cravings, reasons, and medals.</p>
+        </div>
         <div class="card row-actions">
-          <button type="button" id="btn-export" class="btn">Export JSON</button>
+          <button type="button" id="btn-export" class="btn">Export backup</button>
           <label class="btn ghost file-label">
-            Import JSON
+            Import backup
             <input type="file" id="import-file" accept="application/json" hidden />
           </label>
         </div>
@@ -369,6 +392,62 @@
     </div>
   </div>
 
-  <script type="module" src="js/bootstrap.js?v=31"></script>
+  <div id="modal-slip" class="modal" aria-modal="true">
+    <div class="modal-backdrop dark">
+      <div class="modal-panel">
+        <h2>Log a slip</h2>
+        <p class="muted small">This keeps your original quit date and total smoke-free time. Ranks and coins still count from when you first quit.</p>
+        <form id="slip-form" class="form-card">
+          <label>Cigarettes smoked<input type="number" id="slip-count" min="1" max="99" value="1" required /></label>
+          <button type="submit" class="btn full">Log slip &amp; keep going</button>
+          <button type="button" class="btn ghost full" data-close="modal-slip">Cancel</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="sos-overlay" class="sos-overlay" aria-hidden="true" data-step="intro">
+    <div class="sos-inner">
+      <button type="button" id="sos-close" class="sos-close" aria-label="Close rescue flow">✕</button>
+      <section class="sos-step sos-step-intro">
+        <h2 class="pixel-label">Craving SOS</h2>
+        <p class="muted">~3 minutes: breathe, play, remember why, check in.</p>
+        <button type="button" id="sos-intro-continue" class="btn full plat-sos-cta">Start rescue</button>
+      </section>
+      <section class="sos-step sos-step-breathing">
+        <h2 class="pixel-label">Box breathing</h2>
+        <p id="sos-breath-label" class="sos-breath-label">Breathe in</p>
+        <div id="sos-breath-box" class="sos-breath-box phase-in" aria-hidden="true"></div>
+        <p id="sos-breath-clock" class="sos-breath-clock">4s</p>
+      </section>
+      <section class="sos-step sos-step-game">
+        <h2 class="pixel-label">Catch coins</h2>
+        <p class="sos-game-hud">Score: <strong id="sos-game-score">0</strong> · <span id="sos-game-time">60</span>s</p>
+        <div id="sos-game-arena" class="sos-game-arena"></div>
+      </section>
+      <section class="sos-step sos-step-reasons">
+        <h2 class="pixel-label">My reasons</h2>
+        <div id="sos-reasons-list" class="sos-reasons-list"></div>
+        <button type="button" id="sos-reasons-continue" class="btn full">Continue</button>
+      </section>
+      <section class="sos-step sos-step-checkin">
+        <h2 class="pixel-label">Check-in</h2>
+        <label class="sos-check-label">Craving strength (1–5)
+          <input type="range" id="sos-intensity" min="1" max="5" value="3" />
+          <span id="sos-intensity-val">3</span>
+        </label>
+        <p class="sos-check-label">Trigger</p>
+        <div id="sos-triggers" class="sos-triggers"></div>
+        <fieldset class="sos-beaten-field">
+          <legend>Did you beat it?</legend>
+          <label><input type="radio" name="sos-beaten" id="sos-beaten-yes" value="yes" checked /> Yes</label>
+          <label><input type="radio" name="sos-beaten" id="sos-beaten-no" value="no" /> Not this time</label>
+        </fieldset>
+        <button type="button" id="sos-checkin-save" class="btn full">Save check-in</button>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="js/bootstrap.js?v=32"></script>
 </body>
 </html>
