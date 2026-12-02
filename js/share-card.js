@@ -34,8 +34,8 @@ function drawFrame(ctx, w, h) {
 
 async function loadPixelFont() {
   try {
-    await document.fonts.load('24px "Press Start 2P"');
-    await document.fonts.load('600 28px "Pixelify Sans"');
+    await document.fonts.load('600 24px "Pixelify Sans"');
+    await document.fonts.load('700 28px "Pixelify Sans"');
   } catch {
     /* fallback */
   }
@@ -100,7 +100,7 @@ function drawStatBrick(ctx, x, y, w, h, kicker, value) {
   ctx.font = '600 22px "Pixelify Sans", system-ui, sans-serif';
   ctx.fillStyle = '#7a2b00';
   ctx.fillText(kicker, x + 14, y + 36);
-  ctx.font = '22px "Press Start 2P", monospace';
+  ctx.font = '700 22px "Pixelify Sans", system-ui, sans-serif';
   ctx.fillStyle = '#111';
   const val = value.length > 14 ? `${value.slice(0, 13)}…` : value;
   ctx.fillText(val, x + 14, y + 78);
@@ -109,7 +109,7 @@ function drawStatBrick(ctx, x, y, w, h, kicker, value) {
 function drawWordmark(ctx, cx, bottomY) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#1f3c8c';
-  ctx.font = '18px "Press Start 2P", monospace';
+  ctx.font = '700 18px "Pixelify Sans", system-ui, sans-serif';
   ctx.fillText('Quit Tracker', cx, bottomY);
   ctx.textAlign = 'left';
 }
@@ -130,17 +130,17 @@ export async function renderShareCardPng(state, now = Date.now(), kind = 'progre
   ctx.textAlign = 'center';
 
   if (kind === 'progress') {
-    ctx.font = '52px "Press Start 2P", monospace';
+    ctx.font = '700 52px "Pixelify Sans", system-ui, sans-serif';
     ctx.fillStyle = '#c84c0c';
     ctx.fillText(meta.headline, cx, iy + 120);
-    ctx.font = '32px "Press Start 2P", monospace';
+    ctx.font = '700 32px "Pixelify Sans", system-ui, sans-serif';
     ctx.fillStyle = '#1f3c8c';
     ctx.fillText(meta.subhead, cx, iy + 175);
   } else {
     ctx.font = '120px "Pixelify Sans", system-ui, sans-serif';
     ctx.fillStyle = '#111';
     ctx.fillText(meta.accentIcon || '⭐', cx, iy + 130);
-    ctx.font = '36px "Press Start 2P", monospace';
+    ctx.font = '700 36px "Pixelify Sans", system-ui, sans-serif';
     ctx.fillStyle = '#c84c0c';
     const head = meta.headline.length > 16 ? `${meta.headline.slice(0, 15)}…` : meta.headline;
     ctx.fillText(head, cx, iy + 200);

@@ -1,6 +1,4 @@
-/**
- * Original 8-bit pixel-art smoke-free coins (Mario-inspired style, not Nintendo assets).
- */
+/** Original 8-bit pixel gems / medallions for smoke-free badges (not third-party game assets). */
 
 const OUTLINE = '#1a1228';
 
@@ -61,17 +59,24 @@ function insideEllipse(x, y, w, h) {
   return nx * nx + ny * ny <= 1;
 }
 
-function isOutline(x, y, w, h) {
-  if (!insideEllipse(x, y, w, h)) return false;
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
-    if (!insideEllipse(x + dx, y + dy, w, h)) return true;
-  }
-  return false;
+function insideDiamond(x, y, w, h) {
+  const cx = (w - 1) / 2;
+  const cy = (h - 1) / 2;
+  const nx = Math.abs(x - cx) / Math.max(0.5, w / 2 - 0.08);
+  const ny = Math.abs(y - cy) / Math.max(0.5, h / 2 - 0.08);
+  return nx + ny <= 1;
 }
 
-function isSlot(x, y, w, h) {
-  const cx = Math.floor(w / 2);
-  return (x === cx || x === cx - 1) && y >= Math.floor(h * 0.22) && y <= Math.floor(h * 0.78) && insideEllipse(x, y, w, h);
+function insideShape(x, y, w, h, shape) {
+  return shape === 'ellipse' ? insideEllipse(x, y, w, h) : insideDiamond(x, y, w, h);
+}
+
+function isOutline(x, y, w, h, shape) {
+  if (!insideShape(x, y, w, h, shape)) return false;
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
+    if (!insideShape(x + dx, y + dy, w, h, shape)) return true;
+  }
+  return false;
 }
 
 function fillForPixel(x, y, w, colors) {
@@ -81,23 +86,18 @@ function fillForPixel(x, y, w, colors) {
   return colors.mid;
 }
 
-const STAR_PIXELS = [
-  [8, 3],
-  [7, 4], [8, 4], [9, 4],
-  [6, 5], [7, 5], [8, 5], [9, 5], [10, 5],
-  [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [10, 6], [11, 6],
-  [6, 7], [7, 7], [8, 7], [9, 7], [10, 7],
-  [7, 8], [8, 8], [9, 8],
-  [7, 9], [8, 9],
-  [8, 10],
+/** Crown pixels for 1-year tier (centered on grid w×h). */
+const CROWN_PIXELS = [
+  [7, 0], [8, 0],
+  [6, 1], [7, 1], [8, 1], [9, 1],
+  [6, 2], [7, 2], [8, 2], [9, 2],
 ];
 
-function starSet(w) {
-  const offX = Math.floor((w - 18) / 2);
-  const offY = Math.floor((w - 18) / 2);
+function crownSet(w, h) {
+  const offX = Math.floor((w - 16) / 2);
   const set = new Set();
-  for (const [sx, sy] of STAR_PIXELS) {
-    set.add(`${sx + offX},${sy + offY}`);
+  for (const [cx, cy] of CROWN_PIXELS) {
+    set.add(`${cx + offX},${cy}`);
   }
   return set;
 }
@@ -105,18 +105,28 @@ function starSet(w) {
 function buildCoinPixels(w, h, tier, mode) {
   const colors = tierColors(tier, mode);
   const grid = new Map();
-  const star = tier.kind === 'medallion' ? starSet(w) : null;
+  const isMedallion = tier.kind === 'medallion';
+  const shape = 'diamond';
+  const crown = isMedallion ? crownSet(w, h) : null;
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (!insideEllipse(x, y, w, h)) continue;
+      const onCrown = crown?.has(`${x},${y}`);
+      if (!insideShape(x, y, w, h, shape) && !onCrown) continue;
       let fill;
-      if (isOutline(x, y, w, h)) {
+      if (onCrown) {
+        let edge = false;
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (!crown.has(`${nx},${ny}`) && !insideShape(nx, ny, w, h, shape)) {
+            edge = true;
+            break;
+          }
+        }
+        fill = edge ? colors.outline : '#fde68a';
+      } else if (isOutline(x, y, w, h, shape)) {
         fill = colors.outline;
-      } else if (star?.has(`${x},${y}`)) {
-        fill = colors.light;
-      } else if (tier.kind !== 'medallion' && isSlot(x, y, w, h)) {
-        fill = colors.slot;
       } else {
         fill = fillForPixel(x, y, w, colors);
       }
@@ -131,7 +141,7 @@ function buildCoinPixels(w, h, tier, mode) {
     for (const [dx, dy] of LOCK_OFFSETS) {
       const px = lx + dx;
       const py = ly + dy;
-      if (insideEllipse(px, py, w, h)) grid.set(`${px},${py}`, lockFill);
+      if (insideShape(px, py, w, h, shape)) grid.set(`${px},${py}`, lockFill);
     }
   }
 
@@ -153,7 +163,7 @@ export function renderPixelCoin(tier, opts = {}) {
   const progress = Math.min(100, Math.max(0, opts.progress ?? 0));
   const idleSpin = opts.idleSpin !== false && mode !== 'locked';
   const isMedallion = tier.kind === 'medallion';
-  const gw = isMedallion ? 18 : 14;
+  const gw = isMedallion ? 16 : 14;
   const gh = isMedallion ? 18 : 16;
   const displayW = Math.round(size * (gw / gh));
   const pixels = buildCoinPixels(gw, gh, tier, mode === 'next' ? 'earned' : mode);
@@ -190,7 +200,7 @@ export function renderChipSvg(tier, opts = {}) {
 export async function drawChipOnCanvas(ctx, tier, x, y, size = 96) {
   const isMedallion = tier.kind === 'medallion';
   const gh = isMedallion ? 18 : 16;
-  const gw = isMedallion ? 18 : 14;
+  const gw = isMedallion ? 16 : 14;
   const html = renderPixelCoin(tier, { size: gh * 4, mode: 'earned', idleSpin: false });
   const svgMatch = html.match(/<svg[\s\S]*<\/svg>/);
   if (!svgMatch) return;

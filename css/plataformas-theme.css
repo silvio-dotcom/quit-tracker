@@ -23,10 +23,10 @@
   --plat-brick-dark: #7a2b00;
   --plat-gold: #f8b800;
   --plat-gold-light: #fce0a8;
-  --plat-pipe: #00a800;
-  --plat-pipe-hi: #80d010;
+  --plat-sign: #2d6a4f;
+  --plat-sign-hi: #52b788;
   --plat-body: 'Pixelify Sans', system-ui, sans-serif;
-  --plat-display: 'Press Start 2P', ui-monospace, monospace;
+  --plat-display: 'Pixelify Sans', system-ui, sans-serif;
 }
 
 body.plat-world {
@@ -83,42 +83,84 @@ body.plat-world .main-content {
 
 .plat-cloud {
   position: absolute;
-  width: 4px;
-  height: 4px;
   pointer-events: none;
   z-index: 0;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  opacity: 0.88;
+  box-shadow: 12px 4px 0 rgba(255, 255, 255, 0.35);
+}
+
+.plat-cloud::before,
+.plat-cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: inherit;
 }
 
 .plat-cloud--a {
-  left: 14px;
-  top: 250px;
-  box-shadow:
-    16px 0 0 #fff, 20px 0 0 #fff, 24px 0 0 #fff, 8px 4px 0 #fff, 12px 4px 0 #fff, 16px 4px 0 #fff,
-    20px 4px 0 #fff, 24px 4px 0 #fff, 28px 4px 0 #fff, 32px 4px 0 #fff, 4px 8px 0 #fff, 8px 8px 0 #fff,
-    12px 8px 0 #fff, 16px 8px 0 #fff, 20px 8px 0 #fff, 24px 8px 0 #fff, 28px 8px 0 #fff, 32px 8px 0 #fff,
-    36px 8px 0 #fff, 40px 8px 0 #fff;
+  left: 12px;
+  top: 248px;
+  width: 52px;
+  height: 18px;
+}
+
+.plat-cloud--a::before {
+  width: 22px;
+  height: 22px;
+  left: 6px;
+  top: -8px;
+}
+
+.plat-cloud--a::after {
+  width: 28px;
+  height: 20px;
+  right: 4px;
+  top: -6px;
 }
 
 .plat-cloud--b {
-  right: 14px;
-  top: 240px;
-  box-shadow:
-    16px 0 0 #fff, 20px 0 0 #fff, 24px 0 0 #fff, 8px 4px 0 #fff, 12px 4px 0 #fff, 16px 4px 0 #fff,
-    20px 4px 0 #fff, 24px 4px 0 #fff, 28px 4px 0 #fff, 32px 4px 0 #fff, 4px 8px 0 #fff, 8px 8px 0 #fff,
-    12px 8px 0 #fff, 16px 8px 0 #fff, 20px 8px 0 #fff, 24px 8px 0 #fff, 28px 8px 0 #fff, 32px 8px 0 #fff,
-    36px 8px 0 #fff, 40px 8px 0 #fff;
+  right: 18px;
+  top: 238px;
+  width: 58px;
+  height: 18px;
+}
+
+.plat-cloud--b::before {
+  width: 24px;
+  height: 22px;
+  left: 4px;
+  top: -7px;
+}
+
+.plat-cloud--b::after {
+  width: 26px;
+  height: 18px;
+  right: 8px;
+  top: -5px;
 }
 
 .plat-cloud--c {
-  left: 40px;
-  top: 130px;
-  width: 3px;
-  height: 3px;
-  box-shadow:
-    12px 0 0 #fff, 15px 0 0 #fff, 18px 0 0 #fff, 6px 3px 0 #fff, 9px 3px 0 #fff, 12px 3px 0 #fff,
-    15px 3px 0 #fff, 18px 3px 0 #fff, 21px 3px 0 #fff, 24px 3px 0 #fff, 3px 6px 0 #fff, 6px 6px 0 #fff,
-    9px 6px 0 #fff, 12px 6px 0 #fff, 15px 6px 0 #fff, 18px 6px 0 #fff, 21px 6px 0 #fff, 24px 6px 0 #fff,
-    27px 6px 0 #fff, 30px 6px 0 #fff;
+  left: 38px;
+  top: 128px;
+  width: 40px;
+  height: 14px;
+  opacity: 0.75;
+}
+
+.plat-cloud--c::before {
+  width: 18px;
+  height: 16px;
+  left: 4px;
+  top: -6px;
+}
+
+.plat-cloud--c::after {
+  width: 20px;
+  height: 14px;
+  right: 2px;
+  top: -4px;
 }
 
 .plat-hud {
@@ -216,27 +258,27 @@ body.plat-world .main-content {
   z-index: 1;
 }
 
-.plat-world .qb {
+.plat-world .plat-block {
   width: 48px;
-  height: 48px;
+  height: 36px;
   background: var(--plat-gold);
-  border: 4px solid #000;
-  box-shadow: inset -4px -4px 0 var(--plat-brick), inset 4px 4px 0 var(--plat-gold-light);
+  border: 3px solid #000;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 3px 3px 0 rgba(0, 0, 0, 0.2);
   display: grid;
   place-items: center;
-  font: 20px var(--plat-display);
-  color: var(--plat-brick);
+  font: 700 18px var(--plat-display);
+  color: var(--plat-brick-dark);
+  border-radius: 4px;
 }
 
-.plat-world .qb.u {
-  background: var(--plat-brick);
-  box-shadow: inset -4px -4px 0 var(--plat-brick-dark), inset 4px 4px 0 #e8845c;
+.plat-world .plat-block.step {
+  background: var(--plat-gold-light);
   color: transparent;
 }
 
-.plat-world .qb.plat-castle {
-  color: var(--plat-gold);
-  font-size: 16px;
+.plat-world .plat-block.goal {
+  color: var(--plat-brick-dark);
+  background: var(--plat-gold);
 }
 
 .plat-world .pop {
@@ -297,10 +339,9 @@ body.plat-world .main-content {
   box-shadow: inset -2px -2px 0 var(--plat-brick-dark);
 }
 
-.plat-path .blk .q {
-  background: var(--plat-gold);
-  color: var(--plat-brick);
-  box-shadow: inset -2px -2px 0 var(--plat-brick);
+.plat-path .blk .rem {
+  background: var(--plat-gold-light);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.12);
 }
 
 .plat-bricks {
@@ -328,8 +369,6 @@ body.plat-world .main-content {
   border: 4px solid #000;
   padding: 6px;
   background: var(--plat-brick);
-  background-image: linear-gradient(#000 2px, transparent 2px), linear-gradient(90deg, #000 2px, transparent 2px);
-  background-size: 24px 12px;
 }
 
 .plat-brick .in {
@@ -365,7 +404,7 @@ body.plat-world .main-content {
 
 .plat-sign .k {
   font: 10px var(--plat-display);
-  color: var(--plat-pipe);
+  color: var(--plat-sign);
 }
 
 .plat-sign p {
@@ -384,25 +423,37 @@ body.plat-world .main-content {
   z-index: 1;
 }
 
-.plat-pipe-rank .pipe .top {
-  height: 18px;
-  background: var(--plat-pipe);
-  border: 4px solid #000;
-  box-shadow: inset 6px 0 0 var(--plat-pipe-hi);
-}
-
-.plat-pipe-rank .pipe {
-  width: 56px;
+.plat-pipe-rank .rank-marker {
+  width: 54px;
   flex: none;
+  position: relative;
+  height: 64px;
 }
 
-.plat-pipe-rank .pipe .body {
-  height: 30px;
-  margin: 0 5px;
-  background: var(--plat-pipe);
-  border: 4px solid #000;
-  border-top: 0;
-  box-shadow: inset 6px 0 0 var(--plat-pipe-hi);
+.plat-pipe-rank .rank-marker .stem {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 10px;
+  height: 44px;
+  margin-left: -5px;
+  background: #8b5a2b;
+  border: 2px solid #000;
+  border-radius: 2px;
+  box-shadow: inset -2px 0 0 #c49a6c;
+}
+
+.plat-pipe-rank .rank-marker .plaque {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 44px;
+  height: 28px;
+  margin-left: -22px;
+  background: var(--plat-gold-light);
+  border: 3px solid #000;
+  border-radius: 4px;
+  box-shadow: inset 0 -3px 0 var(--plat-gold);
 }
 
 .plat-pipe-rank .txt {
@@ -450,10 +501,8 @@ body.plat-world .plat-ground {
   margin: 0 auto;
   height: calc(96px + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
-  background: var(--plat-brick);
+  background: linear-gradient(180deg, #d85a20 0%, var(--plat-brick) 58%);
   border-top: 4px solid #000;
-  background-image: linear-gradient(#000 3px, transparent 3px), linear-gradient(90deg, #000 3px, transparent 3px);
-  background-size: 32px 32px;
   z-index: 20;
   pointer-events: none;
 }
@@ -518,8 +567,11 @@ body.plat-world [data-view]:not([data-view='home']) {
 
 body.plat-world [data-view]:not([data-view='home']) .section-title {
   color: #fff;
-  text-shadow: 3px 3px 0 var(--plat-sky-shadow);
-  font-size: 0.75rem;
+  font: 700 1.15rem var(--plat-body);
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-shadow: 2px 2px 0 var(--plat-sky-shadow);
+  margin-bottom: 12px;
 }
 
 body.plat-world .modal-panel h2 {
@@ -896,7 +948,7 @@ body.plat-world .rank-up-desc {
 }
 
 body.plat-world .rank-up-label {
-  color: var(--plat-pipe);
+  color: var(--plat-sign);
 }
 
 .plat-unit-cig {
@@ -929,7 +981,7 @@ body.plat-world .plat-sos-hint {
   width: calc(100% - 48px);
   margin: 6px auto 6px;
   padding: 10px 10px;
-  font: 14px/1.2 'Press Start 2P', monospace;
+  font: 14px/1.2 'Pixelify Sans', monospace;
   letter-spacing: 0.08em;
   color: #fff;
   background: linear-gradient(180deg, #ff4d4d 0%, #c41e1e 100%);
@@ -961,7 +1013,7 @@ body.plat-world .streak-line {
 }
 
 body.plat-world .streak-pixel {
-  font-family: 'Press Start 2P', monospace;
+  font-family: 'Pixelify Sans', monospace;
   font-size: 0.7rem;
 }
 
@@ -1048,7 +1100,7 @@ body.plat-world .pixel-stepper {
 body.plat-world .pixel-stepper-btn {
   width: 44px;
   height: 44px;
-  font: 20px/1 'Press Start 2P', monospace;
+  font: 20px/1 'Pixelify Sans', monospace;
   border: 3px solid #000;
   background: var(--plat-gold);
   cursor: pointer;
@@ -1058,7 +1110,7 @@ body.plat-world .pixel-stepper-btn {
 body.plat-world .pixel-stepper-input {
   flex: 1;
   text-align: center;
-  font: 16px/1.2 'Press Start 2P', monospace !important;
+  font: 16px/1.2 'Pixelify Sans', monospace !important;
   padding: 10px !important;
   -moz-appearance: textfield;
 }
@@ -1113,7 +1165,7 @@ body.plat-world .toggle-row input[type='checkbox'] {
 }
 
 .sos-title {
-  font: 14px/1.4 'Press Start 2P', monospace;
+  font: 14px/1.4 'Pixelify Sans', monospace;
   color: #111;
   text-align: center;
   margin: 8px 0 12px;
@@ -1150,7 +1202,7 @@ body.plat-world .toggle-row input[type='checkbox'] {
 }
 
 .sos-stepper-item {
-  font: 8px/1.3 'Press Start 2P', monospace;
+  font: 8px/1.3 'Pixelify Sans', monospace;
   padding: 6px 8px;
   border: 2px solid #000;
   background: rgba(255, 255, 255, 0.35);
@@ -1194,7 +1246,7 @@ body.plat-world .toggle-row input[type='checkbox'] {
 }
 
 .sos-breath-phase {
-  font: 14px/1.3 'Press Start 2P', monospace;
+  font: 14px/1.3 'Pixelify Sans', monospace;
   text-align: center;
   color: #111;
   margin: 4px 0;
@@ -1247,7 +1299,7 @@ body.plat-world .toggle-row input[type='checkbox'] {
 
 .sos-breath-clock {
   text-align: center;
-  font: 16px/1.2 'Press Start 2P', monospace;
+  font: 16px/1.2 'Pixelify Sans', monospace;
   color: #111;
 }
 
@@ -1284,10 +1336,8 @@ body.plat-world .toggle-row input[type='checkbox'] {
   right: 0;
   bottom: 0;
   height: 48px;
-  background: var(--plat-brick);
+  background: linear-gradient(180deg, #d85a20 0%, var(--plat-brick) 70%);
   border-top: 4px solid #000;
-  background-image: linear-gradient(#000 2px, transparent 2px), linear-gradient(90deg, #000 2px, transparent 2px);
-  background-size: 24px 12px;
 }
 
 .sos-paddle {
@@ -1327,7 +1377,7 @@ body.plat-world .toggle-row input[type='checkbox'] {
 }
 
 .sos-check-label {
-  font: 10px/1.4 'Press Start 2P', monospace;
+  font: 10px/1.4 'Pixelify Sans', monospace;
   color: #111;
   margin: 10px 0 6px;
 }
@@ -1342,7 +1392,7 @@ body.plat-world .toggle-row input[type='checkbox'] {
   flex: 1;
   min-width: 48px;
   padding: 12px 4px;
-  font: 12px/1 'Press Start 2P', monospace;
+  font: 12px/1 'Pixelify Sans', monospace;
   border: 3px solid #000;
   background: #fff;
   cursor: pointer;
@@ -1381,7 +1431,7 @@ body.plat-world .toggle-row input[type='checkbox'] {
 }
 
 .sos-pixel-choice {
-  font: 10px/1.3 'Press Start 2P', monospace;
+  font: 10px/1.3 'Pixelify Sans', monospace;
   border: 3px solid #000;
   background: #fff8e8;
   padding: 12px;
@@ -1432,23 +1482,25 @@ body.plat-world [data-view='home'] {
   align-items: start;
 }
 
-.plat-mission-q {
+.plat-mission-icon {
   width: 44px;
   height: 44px;
   border: 3px solid #000;
-  background: #5c94fc;
-  color: #fff;
-  font: 18px/44px 'Press Start 2P', monospace;
+  background: var(--plat-gold-light);
+  color: #111;
+  font: 22px/40px 'Pixelify Sans', system-ui, sans-serif;
   text-align: center;
   box-shadow: 3px 3px 0 #000;
+  border-radius: 6px;
 }
 
-.plat-mission-inner.done .plat-mission-q {
+.plat-mission-inner.done .plat-mission-icon {
   background: #3cb043;
+  color: #fff;
 }
 
 .plat-mission-k {
-  font: 9px/1.3 'Press Start 2P', monospace;
+  font: 9px/1.3 'Pixelify Sans', monospace;
   margin: 0 0 6px;
 }
 
@@ -1464,7 +1516,7 @@ body.plat-world [data-view='home'] {
 }
 
 .plat-goal-title {
-  font: 11px/1.4 'Press Start 2P', monospace;
+  font: 11px/1.4 'Pixelify Sans', monospace;
   margin: 0 0 8px;
   color: #111;
 }
@@ -1497,7 +1549,7 @@ body.plat-world [data-view='insights'] .card {
 }
 
 .insights-kicker {
-  font: 10px/1.3 'Press Start 2P', monospace;
+  font: 10px/1.3 'Pixelify Sans', monospace;
   margin: 0 0 8px;
 }
 
@@ -1564,7 +1616,7 @@ body.plat-world [data-view='insights'] .card {
 }
 
 .checkin-num {
-  font: 11px/1 'Press Start 2P', monospace;
+  font: 11px/1 'Pixelify Sans', monospace;
   min-width: 40px;
 }
 

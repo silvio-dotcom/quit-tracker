@@ -9,7 +9,7 @@ import android.graphics.Paint;
 public final class WidgetPixelBlocks {
     private static final int COLOR_USED = 0xFFC84C0C;
     private static final int COLOR_USED_DARK = 0xFF7A2B00;
-    private static final int COLOR_Q = 0xFFF8B800;
+    private static final int COLOR_EMPTY = 0xFFF8B800;
     private static final int COLOR_BORDER = 0xFF000000;
 
     private WidgetPixelBlocks() {}
@@ -28,12 +28,8 @@ public final class WidgetPixelBlocks {
             int x = i * (blockW + gap);
             p.setColor(COLOR_BORDER);
             canvas.drawRect(x, 0, x + blockW, h, p);
-            p.setColor(i < filled ? COLOR_USED : COLOR_Q);
+            p.setColor(i < filled ? COLOR_USED : COLOR_EMPTY);
             canvas.drawRect(x + 2, 2, x + blockW - 2, h - 2, p);
-            if (i < filled) {
-                p.setColor(COLOR_USED_DARK);
-                canvas.drawRect(x + 2, h - 4, x + blockW - 2, h - 2, p);
-            }
         }
         return bmp;
     }
