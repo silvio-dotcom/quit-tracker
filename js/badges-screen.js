@@ -36,13 +36,16 @@ function badgeCardHtml(s, state, now, escapeHtml, { featured = false } = {}) {
     const when = badgeUnlockIso(s, state);
     const date = when ? escapeHtml(formatUnlockDate(when)) : '';
     return `<article class="badge badge-earned ${featured ? 'badge-featured' : ''}">
-      <div class="badge-icon-wrap badge-icon-earned" aria-hidden="true">
-        <span class="badge-pixel-icon">${a.icon}</span>
-        <span class="badge-check">✓</span>
-      </div>
-      <div class="badge-title pixel-label">${title}</div>
-      <div class="badge-desc">${desc}</div>
-      ${date ? `<p class="badge-unlocked-date">${date}</p>` : ''}
+      <button type="button" class="badge-earned-hit" data-share-badge="${escapeHtml(a.id)}" aria-label="Share ${title} medal">
+        <div class="badge-icon-wrap badge-icon-earned" aria-hidden="true">
+          <span class="badge-pixel-icon">${a.icon}</span>
+          <span class="badge-check">✓</span>
+        </div>
+        <div class="badge-title pixel-label">${title}</div>
+        <div class="badge-desc">${desc}</div>
+        ${date ? `<p class="badge-unlocked-date">${date}</p>` : ''}
+        <span class="badge-share-cta">Share</span>
+      </button>
     </article>`;
   }
 

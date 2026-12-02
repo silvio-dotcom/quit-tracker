@@ -2,6 +2,7 @@ import { CRAVING_TRIGGERS, addCravingLog, cravingsBeatenCount } from './journal.
 import { syncAchievementUnlocks } from './achievements.js';
 import { BASE_SMOKE_FREE_CHIPS } from './constants.js';
 import { renderPixelCoin } from './chip-art.js';
+import { shouldReduceMotion } from './a11y.js';
 
 const BREATH_PHASES = [
   { key: 'in', label: 'BREATHE IN', sec: 4 },
@@ -133,6 +134,28 @@ function runBreathing(onDone) {
   const phaseEl = $('#sos-breath-phase');
   const cycleEl = $('#sos-breath-cycle');
   const clock = $('#sos-breath-clock');
+  const reduce = shouldReduceMotion(ctx.getState());
+  const totalSec = BREATH_CYCLES * BREATH_PHASES.reduce((s, p) => s + p.sec, 0);
+
+  if (reduce) {
+    if (phaseEl) phaseEl.textContent = 'COUNTDOWN';
+    if (cycleEl) cycleEl.textContent = 'Reduced motion';
+    let left = totalSec;
+    if (clock) clock.textContent = `${left}s`;
+    const tick = () => {
+      left -= 1;
+      if (clock) clock.textContent = `${left}s`;
+      if (left <= 0) {
+        onDone();
+        return;
+      }
+      const t = setTimeout(tick, 1000);
+      timers.push(t);
+    };
+    tick();
+    return;
+  }
+
   let cycle = 0;
   let phaseIdx = 0;
   let left = BREATH_PHASES[0].sec;
@@ -175,11 +198,12 @@ function runCoinGame(onDone, { demo = false } = {}) {
   }
 
   const coins = [];
+  const reduce = shouldReduceMotion(ctx.getState());
   let score = 0;
-  let left = demo ? 45 : GAME_SEC;
+  let left = reduce ? 0 : demo ? 45 : GAME_SEC;
   let paddleX = arena.clientWidth / 2 - 28;
   if (scoreEl) scoreEl.textContent = '0';
-  if (timeEl) timeEl.textContent = String(left);
+  if (timeEl) timeEl.textContent = reduce ? 'Tap' : String(left);
 
   const setPaddle = (x) => {
     const w = arena.clientWidth;
@@ -210,6 +234,27 @@ function runCoinGame(onDone, { demo = false } = {}) {
     arena.insertBefore(el, paddle);
     coins.push({ el, x: posX, y, vy: 2.2 + Math.random() * 1.2 });
   };
+
+  if (reduce && !demo) {
+    const onTap = () => {
+      score += 1;
+      if (scoreEl) scoreEl.textContent = String(score);
+      spawnCoin(-20);
+      if (score >= 5) {
+        gameTeardown?.();
+        onDone();
+      }
+    };
+    arena.addEventListener('click', onTap);
+    gameTeardown = () => {
+      arena.removeEventListener('click', onTap);
+      arena.removeEventListener('pointermove', onPointer);
+      arena.removeEventListener('touchmove', onPointer);
+      coins.forEach((c) => c.el.remove());
+      coins.length = 0;
+    };
+    return;
+  }
 
   const spawnInterval = setInterval(() => spawnCoin(), demo ? 900 : 550);
   if (!demo) timers.push(spawnInterval);

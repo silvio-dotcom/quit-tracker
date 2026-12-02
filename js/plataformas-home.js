@@ -15,6 +15,7 @@ import { healthProgress } from './stats.js';
 import { htmlPixelDias, htmlPixelifyWord, padDaysHud } from './plataformas-text.js';
 import { renderPixelCoin } from './chip-art.js';
 import { cravingsBeatenCount } from './journal.js';
+import { shouldReduceMotion } from './a11y.js';
 
 const MS_D = 24 * 60 * 60 * 1000;
 const PATH_BLOCKS = 14;
@@ -81,10 +82,11 @@ export function renderPlataformasStage(state, now = Date.now()) {
   const atMax = isAtMaxChip(state, now);
   const coinSize = 49;
   let coinHtml = '';
+  const spin = !shouldReduceMotion(state);
   if (earned) {
-    coinHtml = renderPixelCoin(earned.tier, { size: coinSize, mode: 'earned', idleSpin: false });
+    coinHtml = renderPixelCoin(earned.tier, { size: coinSize, mode: 'earned', idleSpin: spin });
   } else if (next) {
-    coinHtml = renderPixelCoin(next.tier, { size: coinSize, mode: 'next', progress: next.progress });
+    coinHtml = renderPixelCoin(next.tier, { size: coinSize, mode: 'next', progress: next.progress, idleSpin: spin });
   }
   const lastQ = atMax
     ? '<div class="qb plat-castle" aria-hidden="true">★</div>'
@@ -146,10 +148,19 @@ export function renderPlataformasHud(state, now = Date.now()) {
   const earnedCount = chipStatuses(state, now).filter((s) => s.earned).length;
   const totalChips = allChipTiers().length;
   const xp = xpLevelProgress(state, now);
+  const saved = formatMoney(moneySaved(state, now), state.profile.currency, CURRENCIES);
+  const daysEl = $('#plat-hud-days');
   setText('#plat-hud-days', padDaysHud(days));
+  if (daysEl) daysEl.setAttribute('aria-label', `${days} days smoke-free`);
+  const coinsEl = $('#plat-hud-coins');
   setText('#plat-hud-coins', `${earnedCount}/${totalChips}`);
-  setText('#plat-hud-money', formatMoney(moneySaved(state, now), state.profile.currency, CURRENCIES));
+  if (coinsEl) coinsEl.setAttribute('aria-label', `${earnedCount} of ${totalChips} badges earned`);
+  const moneyEl = $('#plat-hud-money');
+  setText('#plat-hud-money', saved);
+  if (moneyEl) moneyEl.setAttribute('aria-label', `${saved} saved`);
+  const levelEl = $('#plat-hud-level');
   setText('#plat-hud-level', String(xp.level));
+  if (levelEl) levelEl.setAttribute('aria-label', `Level ${xp.level}`);
   const diasLabel = $('#plat-hud-dias-label');
   if (diasLabel) diasLabel.innerHTML = htmlPixelDias();
   const heroDias = $('#plat-hero-dias');

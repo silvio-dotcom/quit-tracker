@@ -6,6 +6,8 @@ import { normalizeMissionLog, computeMissionStreak } from './missions.js';
 import { normalizeCheckIns } from './daily-checkin.js';
 import { normalizeReminders } from './reminders.js';
 import { normalizeMoneyGoal } from './money-goal.js';
+import { normalizeA11y } from './a11y.js';
+import { normalizeBuddyName } from './share-buddy.js';
 
 export function normalizeState(parsed) {
   const base = defaultState();
@@ -38,6 +40,9 @@ export function normalizeState(parsed) {
     reminders: normalizeReminders(parsed.reminders),
     moneyGoal: normalizeMoneyGoal({ moneyGoal: parsed.moneyGoal }),
     v33Migration: Boolean(parsed.v33Migration),
+    v34Migration: Boolean(parsed.v34Migration),
+    a11y: normalizeA11y(parsed.a11y),
+    buddyName: normalizeBuddyName(parsed.buddyName),
   };
   out.missionStreak = computeMissionStreak(out);
   return out;

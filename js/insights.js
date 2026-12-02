@@ -35,7 +35,7 @@ function cravingsInWeek(state, offset) {
 const TIME_BUCKETS = [
   { id: 'night', label: 'Night', hours: [0, 1, 2, 3, 4, 5] },
   { id: 'morning', label: 'Morning', hours: [6, 7, 8, 9, 10, 11] },
-  { id: 'afternoon', label: 'Afternoon', hours: [12, 13, 14, 15, 16, 17] },
+  { id: 'afternoon', label: 'Midday', hours: [12, 13, 14, 15, 16, 17] },
   { id: 'evening', label: 'Evening', hours: [18, 19, 20, 21, 22, 23] },
 ];
 

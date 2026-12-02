@@ -2,6 +2,9 @@
   "appId": "io.github.silviodotcom.quittracker",
   "appName": "Quit Tracker",
   "webDir": "www",
+  "ios": {
+    "contentInset": "automatic"
+  },
   "android": {
     "allowMixedContent": false,
     "appendUserAgent": "QuitTrackerAndroid"

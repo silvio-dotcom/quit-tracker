@@ -53,6 +53,9 @@ import {
 } from './home-v33-ui.js';
 import { syncSmartReminders, normalizeReminders, defaultReminders } from './reminders.js';
 import { goalProgress, markGoalReached } from './money-goal.js';
+import { applyA11yToDocument } from './a11y.js';
+import { buildBuddyUpdateText } from './share-buddy.js';
+import { achievementsForState } from './achievements.js';
 import {
   getCurrentRank,
   getNextRank,
@@ -69,6 +72,8 @@ let state = loadState();
 let tickTimer = null;
 let healthExpanded = false;
 let badgeFilter = BADGE_FILTER_ALL;
+let lastRankShare = null;
+let lastGoalShareMeta = null;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -85,6 +90,7 @@ function setWidth(sel, width) {
 
 function persist() {
   saveState(state);
+  applyA11yToDocument(state);
   refreshMilestoneSchedules(state).catch(() => {});
   syncSmartReminders(state).catch(() => {});
 }
@@ -291,6 +297,7 @@ function maybeCelebrateGoal(now = Date.now()) {
   if (!prog?.reached || !prog.id) return;
   if (lastCelebratedGoalId === prog.id) return;
   lastCelebratedGoalId = prog.id;
+  lastGoalShareMeta = { title: prog.title, emoji: prog.emoji, reached: true };
   setText('#goal-reached-title', `${prog.emoji} ${prog.title}`);
   setText('#goal-reached-body', `You saved ${prog.targetLabel}!`);
   openModal('modal-goal-reached');
@@ -407,6 +414,15 @@ function renderMore() {
   const ct = $('#reminder-checkin-time');
   if (mt) mt.value = r.dailyMission.time;
   if (ct) ct.value = r.dailyCheckIn.time;
+  const buddy = $('#settings-buddy-name');
+  if (buddy) buddy.value = state.buddyName || '';
+  const reduceSel = $('#settings-reduce-motion');
+  if (reduceSel) {
+    const v = state.a11y?.reduceMotion;
+    reduceSel.value = v === true ? 'on' : v === false ? 'off' : 'system';
+  }
+  const large = $('#toggle-a11y-large-text');
+  if (large) large.checked = Boolean(state.a11y?.largeText);
 }
 
 function openSetupWizard() {
@@ -444,6 +460,7 @@ function checkNewRanks(now = Date.now()) {
 }
 
 function showRankUp(rank) {
+  lastRankShare = rank;
   setText('#rank-up-icon', rank.icon);
   setText('#rank-up-title', rank.name);
   setText('#rank-up-desc', rank.tagline);
@@ -525,10 +542,64 @@ function bindEvents() {
   bindChipsUi(() => state, escapeHtml);
   $('#btn-share-progress')?.addEventListener('click', async () => {
     try {
-      await openSharePreview(state, toast);
+      await openSharePreview(state, toast, 'progress');
     } catch {
       toast('Could not prepare share');
     }
+  });
+  $('#btn-share-rank')?.addEventListener('click', async () => {
+    const rank = getCurrentRank(rankMetrics(state));
+    await openSharePreview(state, toast, 'rank', { tagline: rank.tagline });
+  });
+  $('#btn-share-rank-up')?.addEventListener('click', async () => {
+    const rank = lastRankShare || getCurrentRank(rankMetrics(state));
+    await openSharePreview(state, toast, 'rank', { tagline: rank.tagline });
+  });
+  $('#btn-share-goal-reached')?.addEventListener('click', async () => {
+    const meta = lastGoalShareMeta || { title: 'Reward goal', emoji: '🎁', reached: true };
+    await openSharePreview(state, toast, 'goal', meta);
+  });
+  $('#badge-sections')?.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-share-badge]');
+    if (!btn) return;
+  e.preventDefault();
+    const id = btn.dataset.shareBadge;
+    const achievement = achievementsForState(state).find((a) => a.id === id);
+    if (!achievement) return;
+    await openSharePreview(state, toast, 'badge', { achievement });
+  });
+  $('#btn-send-buddy')?.addEventListener('click', async () => {
+    const text = buildBuddyUpdateText(state, Date.now(), state.buddyName);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Quit Tracker update', text });
+        toast('Sent!');
+      } else if (window.Capacitor?.Plugins?.Share?.share) {
+        await window.Capacitor.Plugins.Share.share({ title: 'Quit Tracker update', text, dialogTitle: 'Send to buddy' });
+        toast('Shared!');
+      } else {
+        await navigator.clipboard.writeText(text);
+        toast('Update copied — paste into your messenger');
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError') toast('Could not share');
+    }
+  });
+  $('#settings-buddy-name')?.addEventListener('change', (e) => {
+    state.buddyName = e.target.value.trim().slice(0, 40);
+    persist();
+  });
+  $('#settings-reduce-motion')?.addEventListener('change', (e) => {
+    if (!state.a11y) state.a11y = { reduceMotion: null, largerText: false };
+    const v = e.target.value;
+    state.a11y.reduceMotion = v === 'on' ? true : v === 'off' ? false : null;
+    persist();
+    renderDashboard();
+  });
+  $('#toggle-a11y-large-text')?.addEventListener('change', (e) => {
+    if (!state.a11y) state.a11y = { reduceMotion: null, largerText: false };
+    state.a11y.largeText = e.target.checked;
+    persist();
   });
   $('#toggle-milestone-alerts')?.addEventListener('change', async (e) => {
     const perm = await setMilestoneAlertsEnabled(state, e.target.checked, persist);
@@ -671,6 +742,7 @@ export function initApp() {
   const now = Date.now();
   migrateCelebrationsV14(state, now, persist);
   migrateChipsV17(state, now, persist);
+  applyA11yToDocument(state);
   renderAll();
   refreshMilestoneSchedules(state).catch(() => {});
   syncWidgetSnapshot(state, now).catch(() => {});

@@ -231,7 +231,7 @@ export const ACHIEVEMENT_IDS = new Set(allBadgeTemplateIds());
 
 export function defaultState() {
   return {
-    version: 7,
+    version: 8,
     profile: {
       displayName: 'Silvio',
       quitDate: null,
@@ -261,5 +261,8 @@ export function defaultState() {
     reminders: null,
     moneyGoal: { active: null, history: [] },
     v33Migration: false,
+    v34Migration: false,
+    a11y: { reduceMotion: null, largerText: false },
+    buddyName: '',
   };
 }

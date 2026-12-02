@@ -12,9 +12,9 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/styles.css?v=33" />
-  <link rel="stylesheet" href="css/plataformas-theme.css?v=33" />
-  <link rel="stylesheet" href="css/pixel-theme.css?v=33" />
+  <link rel="stylesheet" href="css/styles.css?v=34" />
+  <link rel="stylesheet" href="css/plataformas-theme.css?v=34" />
+  <link rel="stylesheet" href="css/pixel-theme.css?v=34" />
   <style>
     html.qt-native-android #btn-install-header,
     html.qt-native-android [data-install-ui],
@@ -22,7 +22,7 @@
       display: none !important;
     }
   </style>
-  <script>window.__QT_BUILD__ = '33';</script>
+  <script>window.__QT_BUILD__ = '34';</script>
   <script src="capacitor.js"></script>
   <script>
     (function () {
@@ -42,7 +42,7 @@
       if (native) document.documentElement.classList.add('qt-native-android');
       if (!native) {
         var s = document.createElement('script');
-        s.src = 'js/sw-register.js?v=33';
+        s.src = 'js/sw-register.js?v=34';
         document.head.appendChild(s);
       }
     })();
@@ -211,6 +211,7 @@
           <p class="muted small">Next rank</p>
           <div class="progress-track lg"><div id="rank-hero-bar" class="progress-fill rank"></div></div>
           <p id="rank-hero-next" class="muted small"></p>
+          <button type="button" id="btn-share-rank" class="btn ghost full" aria-label="Share rank card">Share</button>
         </div>
         <h3 class="section-title">Rank ladder</h3>
         <div id="rank-ladder" class="rank-ladder"></div>
@@ -265,6 +266,28 @@
         <h2 class="section-title">Insights</h2>
         <div class="card row-actions">
           <button type="button" id="btn-open-insights" class="btn ghost full">Open craving insights</button>
+        </div>
+
+        <h2 class="section-title">Accessibility</h2>
+        <div class="card form-card a11y-card">
+          <label for="settings-reduce-motion">Reduce motion</label>
+          <select id="settings-reduce-motion" class="full">
+            <option value="system">Use system setting</option>
+            <option value="on">Always reduce motion</option>
+            <option value="off">Allow motion</option>
+          </select>
+          <label class="toggle-row toggle-row--backup">
+            <span>Larger text (+15%)</span>
+            <input type="checkbox" id="toggle-a11y-large-text" />
+          </label>
+          <p class="muted small a11y-help">Turns off confetti, coin spin, cloud drift, and shortens SOS animations.</p>
+        </div>
+
+        <h2 class="section-title">Quit buddy</h2>
+        <div class="card form-card buddy-card">
+          <label>Buddy name (optional)<input type="text" id="settings-buddy-name" maxlength="40" placeholder="Alex" autocomplete="off" /></label>
+          <button type="button" id="btn-send-buddy" class="btn ghost full" aria-label="Send smoke-free update to buddy">Send update to buddy</button>
+          <p class="muted small a11y-help">Opens your share sheet with a short text update — no server.</p>
         </div>
 
         <h2 class="section-title">Smart reminders</h2>
@@ -347,7 +370,8 @@
         <div id="rank-up-icon" class="rank-up-icon">🏅</div>
         <h2 id="rank-up-title">Champion</h2>
         <p id="rank-up-desc" class="muted center"></p>
-        <button type="button" class="btn full" data-close="modal-rank-up">Keep climbing</button>
+        <button type="button" id="btn-share-rank-up" class="btn full" aria-label="Share rank card">Share</button>
+        <button type="button" class="btn ghost full" data-close="modal-rank-up">Keep climbing</button>
       </div>
     </div>
   </div>
@@ -473,7 +497,8 @@
         <p class="rank-up-label">Goal reached!</p>
         <h2 id="goal-reached-title">—</h2>
         <p id="goal-reached-body" class="muted center"></p>
-        <button type="button" class="btn full" id="btn-goal-reached-next">Set next goal</button>
+        <button type="button" id="btn-share-goal-reached" class="btn full" aria-label="Share goal reached card">Share</button>
+        <button type="button" class="btn ghost full" id="btn-goal-reached-next">Set next goal</button>
       </div>
     </div>
   </div>
@@ -559,6 +584,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/bootstrap.js?v=33"></script>
+  <script type="module" src="js/bootstrap.js?v=34"></script>
 </body>
 </html>
