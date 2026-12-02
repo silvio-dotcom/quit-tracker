@@ -1,5 +1,6 @@
 import { msSinceQuit } from './stats.js';
 import { unlockedAchievements } from './achievements.js';
+import { cravingsBeatenCount } from './journal.js';
 import { BADGE_YEAR_MS } from './badge-year-scale.js';
 
 const MS_H = 60 * 60 * 1000;
@@ -7,29 +8,30 @@ const MS_H = 60 * 60 * 1000;
 const TIME_XP_COEFF = 0.35;
 const TIME_XP_POWER = 1.1;
 const XP_PER_BADGE = 4;
+const XP_PER_CRAVING_BEATEN = 6;
 export const MAX_LEVEL = 20;
 
 export const LEVEL_TITLES = [
-  'APRENDIZ',
-  'EXPLORADOR',
-  'RECOLECTOR',
-  'CORREDOR',
-  'CAZADOR',
-  'GUARDIÁN',
-  'GUERRERO',
-  'CAMPEÓN',
-  'HÉROE',
-  'MAESTRO',
-  'ÉLITE',
-  'LEYENDA',
-  'INMORTAL',
-  'SABIO',
-  'FÉNIX',
-  'TITÁN',
-  'CONQUISTADOR',
-  'INVICTO',
-  'SUPREMO',
-  'CAMPEÓN DEL AÑO',
+  'APPRENTICE',
+  'EXPLORER',
+  'COLLECTOR',
+  'RUNNER',
+  'HUNTER',
+  'GUARDIAN',
+  'WARRIOR',
+  'CHAMPION',
+  'HERO',
+  'MASTER',
+  'ELITE',
+  'LEGEND',
+  'IMMORTAL',
+  'SAGE',
+  'PHOENIX',
+  'TITAN',
+  'CONQUEROR',
+  'INVICTUS',
+  'SUPREME',
+  'YEAR CHAMPION',
 ];
 
 export function totalXp(state, now = Date.now()) {
@@ -38,7 +40,8 @@ export function totalXp(state, now = Date.now()) {
   const badges = unlockedAchievements(state, now).length;
   const timeXp = Math.floor(hours ** TIME_XP_POWER * TIME_XP_COEFF);
   const badgeXp = Math.floor(badges * XP_PER_BADGE);
-  return timeXp + badgeXp;
+  const cravingXp = Math.floor(cravingsBeatenCount(state) * XP_PER_CRAVING_BEATEN);
+  return timeXp + badgeXp + cravingXp;
 }
 
 /** XP cost to advance from `level` to `level + 1` (quick early, slower later). */

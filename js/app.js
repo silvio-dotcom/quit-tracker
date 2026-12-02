@@ -1,5 +1,16 @@
 import { CURRENCIES } from './constants.js';
-import { loadState, saveState, exportJson, importJson } from './storage.js';
+import { loadState, saveState, uid } from './storage.js';
+import {
+  exportBackup,
+  importBackupFile,
+  touchBackupExported,
+  shouldShowWeeklyBackupReminder,
+  markWeeklyBackupReminderShown,
+} from './backup.js';
+import { bindSosFlow, handleSosDeepLink } from './sos-flow.js';
+import { bindSlipUi } from './slip-ui.js';
+import { bindReasonsUi, renderReasonsEditor } from './reasons-ui.js';
+import { formatStreakSinceSlipLine, formatStreakSinceSlipShort } from './journal.js';
 import {
   msSinceQuit,
   cigarettesAvoided,
@@ -147,11 +158,11 @@ function renderHealthHome(now = Date.now()) {
           .map(
             (m) => `<li class="health-recent-item">
           <span class="health-recent-title">✓ ${escapeHtml(m.displayBenefit)}</span>
-          <a class="health-source-inline" href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Fuente: ${escapeHtml(m.source.name)}</a>
+          <a class="health-source-inline" href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Source: ${escapeHtml(m.source.name)}</a>
         </li>`
           )
           .join('')
-      : '<li class="muted">Tus primeros hitos están a minutos de distancia.</li>';
+      : '<li class="muted">Your first milestones are minutes away.</li>';
   }
 
   const full = $('#health-list-home');
@@ -167,8 +178,8 @@ function renderHealthHome(now = Date.now()) {
           <span class="health-title">${escapeHtml(m.displayBenefit)}</span>
           <span class="health-pct">${m.done ? '✓' : `${Math.round(m.progress)}%`}</span>
         </div>
-        <p class="health-at muted small">a los ${escapeHtml(m.title)}</p>
-        <p class="health-source"><a href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Fuente: ${escapeHtml(m.source.name)}</a></p>
+        <p class="health-at muted small">at ${escapeHtml(m.title)}</p>
+        <p class="health-source"><a href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Source: ${escapeHtml(m.source.name)}</a></p>
         <div class="progress-track"><div class="progress-fill" style="width:${m.progress}%"></div></div>
       </article>`;
 
@@ -178,17 +189,17 @@ function renderHealthHome(now = Date.now()) {
           <span class="health-title">${escapeHtml(m.displayBenefit)}</span>
           <span class="health-pct">${m.done ? '✓' : ''}</span>
         </div>
-        <p class="health-at muted small">a los ${escapeHtml(m.title)}</p>
-        <p class="health-source"><a href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Fuente: ${escapeHtml(m.source.name)}</a></p>
+        <p class="health-at muted small">at ${escapeHtml(m.title)}</p>
+        <p class="health-source"><a href="${escapeAttr(m.source.url)}" target="_blank" rel="noopener noreferrer">Source: ${escapeHtml(m.source.name)}</a></p>
       </article>`;
 
     const longBlock = longTerm.length
-      ? `<h3 class="health-longterm-heading pixel-label">Largo plazo</h3>${longTerm.map(renderLong).join('')}`
+      ? `<h3 class="health-longterm-heading pixel-label">Long term</h3>${longTerm.map(renderLong).join('')}`
       : '';
 
     full.innerHTML = `${nearTerm.map(renderNear).join('')}${longBlock}`;
   }
-  if (toggle) toggle.textContent = healthExpanded ? 'Ocultar línea de tiempo' : 'Ver todos los hitos de salud';
+  if (toggle) toggle.textContent = healthExpanded ? 'Hide timeline' : 'See all health milestones';
 }
 
 function renderRankPreview(now = Date.now()) {
@@ -203,11 +214,13 @@ function renderRankPreview(now = Date.now()) {
   const nextEl = $('#rank-dash-next');
   if (nextEl) {
     nextEl.textContent = next
-      ? `Siguiente: ${next.icon} ${next.name} — ${nextRankHint(metrics, next) || 'casi ahí'}`
-      : 'Llegaste al rango más alto.';
+      ? `Next: ${next.icon} ${next.name} — ${nextRankHint(metrics, next) || 'almost there'}`
+      : 'You reached the top rank.';
   }
   const streaks = $('#rank-dash-streaks');
-  if (streaks) streaks.textContent = `Racha actual: ${formatStreakDisplay(state, now)}`;
+  if (streaks) {
+    streaks.textContent = `Total: ${formatStreakDisplay(state, now)} · ${formatStreakSinceSlipLine(state, now)}`;
+  }
 }
 
 function renderDashboard() {
@@ -238,7 +251,8 @@ function renderDashboard() {
       )
       .join('');
   }
-  setText('#stat-streak', formatStreakDisplay(state, now));
+  const slipLine = formatStreakSinceSlipLine(state, now);
+  setText('#stat-streak', state.slips?.length ? slipLine : formatStreakDisplay(state, now));
   const nextUp = $('#next-up-body');
   if (nextUp) nextUp.innerHTML = buildNextUpHtml(state, now, escapeHtml);
   renderRankPreview(now);
@@ -261,13 +275,16 @@ function renderRank() {
   setText('#rank-hero-icon', rank.icon);
   setText('#rank-hero-name', rank.name);
   setText('#rank-hero-tag', rank.tagline);
-  setText('#rank-current-streak', formatStreakDisplay(state, now));
+  setText(
+    '#rank-current-streak',
+    state.slips?.length ? formatStreakSinceSlipLine(state, now) : formatStreakDisplay(state, now)
+  );
   setWidth('#rank-hero-bar', `${pct}%`);
   setText(
     '#rank-hero-next',
     next
       ? `→ ${next.icon} ${next.name}: ${formatSmokeFreeRequirement(next.smokeFreeMs)}`
-      : 'Rango leyenda — un año sin fumar. Lo lograste.'
+      : 'Legend rank — one year smoke-free. You did it.'
   );
 
   const ladder = $('#rank-ladder');
@@ -278,7 +295,7 @@ function renderRank() {
         return `<article class="rank-row ${unlocked ? 'unlocked' : 'locked'} ${current ? 'current' : ''}">
           <span class="rank-row-icon">${unlocked ? r.icon : '🔒'}</span>
           <div class="rank-row-body">
-            <span class="rank-row-name">${r.name}${current ? ' · Tú' : ''}</span>
+            <span class="rank-row-name">${r.name}${current ? ' · You' : ''}</span>
             <span class="rank-row-req muted">${req}</span>
           </div>
         </article>`;
@@ -337,7 +354,16 @@ function renderMore() {
   $('#settings-currency').innerHTML = Object.entries(CURRENCIES)
     .map(([k, v]) => `<option value="${k}" ${p.currency === k ? 'selected' : ''}>${k}</option>`)
     .join('');
-  setText('#stats-current', formatStreakDisplay(state));
+  setText('#stats-total-streak', formatStreakDisplay(state));
+  setText('#stats-current', formatStreakSinceSlipShort(state));
+  const banner = $('#backup-reminder-banner');
+  if (banner) {
+    if (shouldShowWeeklyBackupReminder(state)) banner.classList.remove('hidden');
+    else banner.classList.add('hidden');
+  }
+  renderReasonsEditor(state);
+  const weekly = $('#toggle-weekly-backup');
+  if (weekly) weekly.checked = Boolean(state.weeklyBackupReminder);
   const toggle = $('#toggle-milestone-alerts');
   if (toggle) toggle.checked = Boolean(state.milestoneAlertsEnabled);
   setText('#milestone-alerts-help', MILESTONE_ALERTS_HELP);
@@ -349,13 +375,15 @@ function openSetupWizard() {
 }
 
 function startOverAfterSmoking() {
-  const msg = 'Esto reiniciará tu fecha de dejar de fumar a ahora y empezará un intento nuevo. ¿Continuar?';
+  const msg =
+    'FULL RESET: Sets your quit date to now. Medals and coins will follow the new quit date from this moment.\n\nThis is different from “I slipped,” which keeps your total smoke-free time.\n\nContinue with full reset?';
   if (!confirm(msg)) return;
+  if (!confirm('Last chance — reset quit date to right now?')) return;
   state.profile.quitDate = new Date().toISOString();
   state.seenRanks = ['rookie'];
   persist();
   renderDashboard();
-  toast('Nuevo comienzo — tú puedes.');
+  toast('Fresh start — you\'ve got this.');
 }
 
 function checkNewRanks(now = Date.now()) {
@@ -393,6 +421,25 @@ function bindEvents() {
     renderHealthHome();
   });
   $('#btn-start-over')?.addEventListener('click', startOverAfterSmoking);
+  bindSosFlow({
+    getState: () => state,
+    persist,
+    toast,
+    uid,
+    onComplete: () => renderDashboard(),
+  });
+  bindSlipUi({
+    getState: () => state,
+    persist,
+    toast,
+    uid,
+    onAfter: () => renderDashboard(),
+  });
+  bindReasonsUi({ getState: () => state, persist, toast });
+  $('#toggle-weekly-backup')?.addEventListener('change', (e) => {
+    state.weeklyBackupReminder = e.target.checked;
+    persist();
+  });
   $('#btn-open-setup')?.addEventListener('click', openSetupWizard);
   bindSharePreviewUi(() => state, toast);
   bindChipsUi(() => state, escapeHtml);
@@ -400,14 +447,14 @@ function bindEvents() {
     try {
       await openSharePreview(state, toast);
     } catch {
-      toast('No se pudo preparar para compartir');
+      toast('Could not prepare share');
     }
   });
   $('#toggle-milestone-alerts')?.addEventListener('change', async (e) => {
     const perm = await setMilestoneAlertsEnabled(state, e.target.checked, persist);
     if (e.target.checked && perm !== 'granted') {
       e.target.checked = false;
-      toast('Notificaciones bloqueadas — actívalas en ajustes del navegador.');
+      toast('Notifications blocked — enable them in browser settings.');
     }
     renderMore();
   });
@@ -428,7 +475,7 @@ function bindEvents() {
     persist();
     closeModal('modal-setup');
     renderDashboard();
-    toast(`¡Vamos, ${state.profile.displayName}!`);
+    toast(`Let's go, ${state.profile.displayName}!`);
   });
 
   $('#settings-form')?.addEventListener('submit', (e) => {
@@ -448,19 +495,33 @@ function bindEvents() {
     state.profile.currency = $('#settings-currency').value;
     persist();
     renderDashboard();
-    toast('Ajustes guardados');
+    toast('Settings saved');
   });
 
-  $('#btn-export')?.addEventListener('click', () => exportJson(state));
+  $('#btn-export')?.addEventListener('click', async () => {
+    try {
+      await exportBackup(state);
+      touchBackupExported(state);
+      persist();
+      toast('Backup exported');
+    } catch {
+      toast('Could not export backup');
+    }
+  });
   $('#import-file')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      state = await importJson(file);
+      state = await importBackupFile(file, {
+        confirmOverwrite: () =>
+          Promise.resolve(
+            confirm('Replace all on-device data with this backup? This cannot be undone.')
+          ),
+      });
       renderAll();
-      toast('Copia de seguridad importada');
-    } catch {
-      toast('No se pudo importar el archivo');
+      toast('Backup imported');
+    } catch (err) {
+      if (String(err?.message) !== 'cancelled') toast('Could not import file');
     }
     e.target.value = '';
   });
@@ -518,6 +579,14 @@ export function initApp() {
     refreshMilestoneSchedules(state).catch(() => {});
     syncWidgetSnapshot(state).catch(() => {});
   });
+  const App = window.Capacitor?.Plugins?.App;
+  App?.addListener?.('appUrlOpen', (ev) => {
+    const url = ev?.url || '';
+    if (/sos/i.test(url)) handleSosDeepLink();
+  });
+  if (typeof window.__QT_OPEN_SOS__ === 'boolean' && window.__QT_OPEN_SOS__) {
+    setTimeout(() => handleSosDeepLink(), 300);
+  }
   migrateBadgeNotificationsV9();
   const now = Date.now();
   migrateCelebrationsV14(state, now, persist);
@@ -527,7 +596,13 @@ export function initApp() {
   syncWidgetSnapshot(state, now).catch(() => {});
   startTicker();
   showView('home');
+  $('#backup-reminder-dismiss')?.addEventListener('click', () => {
+    markWeeklyBackupReminderShown(state);
+    persist();
+    $('#backup-reminder-banner')?.classList.add('hidden');
+  });
   window.__QT_APP_READY__ = true;
+  window.handleSosDeepLink = handleSosDeepLink;
 }
 
 if (document.readyState === 'loading') {

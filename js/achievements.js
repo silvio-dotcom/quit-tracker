@@ -20,6 +20,7 @@ import {
   moneySaved,
   msForCigaretteTarget,
 } from './stats.js';
+import { cravingsBeatenCount } from './journal.js';
 import { formatLocaleDate, formatLocaleNumber } from './locale.js';
 
 const MS_PER_HOUR = 60 * 60 * 1000;
@@ -70,6 +71,7 @@ export function metricsForBadges(state, now = Date.now()) {
     cigarettes: cigarettesAvoided(state, now),
     money: moneySaved(state, now),
     currency: state.profile.currency,
+    cravingsBeat: cravingsBeatenCount(state),
   };
 }
 
@@ -83,6 +85,8 @@ export function isBadgeUnlocked(achievement, metrics, state) {
       return metrics.money >= (achievement.amount ?? 0);
     case 'timeback':
       return timeRegainedMs(metrics) >= (achievement.regainedMinutes ?? 0) * MS_PER_MIN;
+    case 'craving':
+      return metrics.cravingsBeat >= (achievement.count ?? 1);
     default:
       return false;
   }
@@ -107,6 +111,10 @@ export function badgeProgress(achievement, metrics, state) {
     case 'timeback':
       current = timeRegainedMs(metrics);
       target = (achievement.regainedMinutes ?? 1) * MS_PER_MIN;
+      break;
+    case 'craving':
+      current = metrics.cravingsBeat;
+      target = achievement.count ?? 1;
       break;
     default:
       break;
@@ -136,13 +144,13 @@ function formatTimeTarget(ms) {
   const mo = Math.floor((sec % (365 * 24 * 3600)) / (30 * 24 * 3600));
   const d = Math.floor((sec % (30 * 24 * 3600)) / 86400);
   const h = Math.floor((sec % 86400) / 3600);
-  if (y) return `${y} ${y === 1 ? 'año' : 'años'}`;
-  if (mo) return `${mo} ${mo === 1 ? 'mes' : 'meses'}`;
-  if (d) return `${d} ${d === 1 ? 'día' : 'días'}`;
-  if (h) return `${h} ${h === 1 ? 'hora' : 'horas'}`;
+  if (y) return `${y} ${y === 1 ? 'year' : 'years'}`;
+  if (mo) return `${mo} ${mo === 1 ? 'month' : 'months'}`;
+  if (d) return `${d} ${d === 1 ? 'day' : 'days'}`;
+  if (h) return `${h} ${h === 1 ? 'hour' : 'hours'}`;
   const m = Math.floor((sec % 3600) / 60);
-  if (m) return `${m} ${m === 1 ? 'minuto' : 'minutos'}`;
-  return `${sec} seg`;
+  if (m) return `${m} ${m === 1 ? 'minute' : 'minutes'}`;
+  return `${sec} sec`;
 }
 
 export function badgeProgressLabel(achievement, metrics, state) {
@@ -151,14 +159,14 @@ export function badgeProgressLabel(achievement, metrics, state) {
     case 'time':
       return `${formatDurationShort(current)} / ${formatTimeTarget(target)}`;
     case 'cigs':
-      return `${Math.floor(current).toLocaleString('es-419')} / ${Math.floor(target).toLocaleString('es-419')} cigarrillos`;
+      return `${formatLocaleNumber(Math.floor(current))} / ${formatLocaleNumber(Math.floor(target))} cigarettes`;
     case 'money': {
       const sym = CURRENCIES[metrics.currency]?.symbol ?? '$';
       const fmt = (n) => `${sym}${n.toFixed(0)}`;
-      return `${fmt(current)} de ${fmt(target)}`;
+      return `${fmt(current)} of ${fmt(target)}`;
     }
     case 'timeback':
-      return `${formatDurationShort(current)} / ${formatTimeTarget(target)} recuperados`;
+      return `${formatDurationShort(current)} / ${formatTimeTarget(target)} back`;
     default:
       return '';
   }
@@ -168,7 +176,7 @@ export function moneyBadgeTitle(achievement, currency) {
   const sym = CURRENCIES[currency]?.symbol ?? '$';
   const amt = achievement.amount ?? 0;
   const label = amt >= 1000 ? formatLocaleNumber(amt) : String(amt);
-  return `${sym}${label} ahorrados`;
+  return `${sym}${label} saved`;
 }
 
 /** Single source for UI copy (badges, next up, alerts, notifications). */
@@ -220,6 +228,9 @@ export function estimateUnlockTime(achievement, state) {
     const at = Math.min(quit + msForCigaretteTarget(cigsNeeded, cpd), capAt);
     return new Date(at).toISOString();
   }
+  if (achievement.category === 'craving') {
+    return null;
+  }
   return null;
 }
 
@@ -243,17 +254,17 @@ export function formatBadgeEta(status, state, now = Date.now()) {
   if (status.achievement.category === 'money') {
     const sym = CURRENCIES[state.profile.currency]?.symbol ?? '$';
     const left = Math.max(0, target - current);
-    return `${sym}${Math.ceil(left)} restantes`;
+    return `${sym}${Math.ceil(left)} left`;
   }
   const eta = badgeEtaMs(status, state, now);
   if (!Number.isFinite(eta)) return '—';
-  if (eta <= 0) return 'Ahora';
+  if (eta <= 0) return 'Now';
   const d = Math.floor(eta / (24 * MS_PER_HOUR));
   const h = Math.floor((eta % (24 * MS_PER_HOUR)) / MS_PER_HOUR);
   const m = Math.floor((eta % MS_PER_HOUR) / MS_PER_MIN);
-  if (d) return `en ${d}d ${h}h`;
-  if (h) return `en ${h}h ${m}m`;
-  return `en ${m}m`;
+  if (d) return `in ${d}d ${h}h`;
+  if (h) return `in ${h}h ${m}m`;
+  return `in ${m}m`;
 }
 
 export function selectNextLockedBadge(statuses, state, now = Date.now(), category = 'all') {

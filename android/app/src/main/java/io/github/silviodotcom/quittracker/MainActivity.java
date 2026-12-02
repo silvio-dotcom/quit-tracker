@@ -1,5 +1,7 @@
 package io.github.silviodotcom.quittracker;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -30,6 +32,33 @@ public class MainActivity extends BridgeActivity {
             pushInsetsToWebView();
             return windowInsets;
         });
+        handleDeepLink(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleDeepLink(intent);
+    }
+
+    private void handleDeepLink(Intent intent) {
+        if (intent == null) return;
+        Uri data = intent.getData();
+        if (data == null) return;
+        String url = data.toString().toLowerCase(Locale.US);
+        if (!url.contains("sos")) return;
+        Bridge bridge = getBridge();
+        if (bridge == null || bridge.getWebView() == null) return;
+        bridge
+            .getWebView()
+            .post(
+                () ->
+                    bridge
+                        .getWebView()
+                        .evaluateJavascript(
+                            "(function(){window.__QT_OPEN_SOS__=true;if(typeof window.handleSosDeepLink==='function'){window.handleSosDeepLink();}})();",
+                            null));
     }
 
     @Override
