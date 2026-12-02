@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>GBC Journey — Home</title>
+  <link rel="stylesheet" href="gbc-journey.css" />
+</head>
+<body>
+  <div class="shell">
+    <div class="hud">
+      <div class="cell"><div class="l">Days</div><div class="v">48</div></div>
+      <div class="cell"><div class="l">Badges</div><div class="v">8/16</div></div>
+      <div class="cell"><div class="l">Saved</div><div class="v">$432</div></div>
+      <div class="cell"><div class="l">Level</div><div class="v">9</div></div>
+    </div>
+    <div class="hero-num">
+      <div class="n">48</div>
+      <div class="s">Days on the road · Sproutling (teen)</div>
+    </div>
+    <div class="journey-wrap">
+      <div class="cap">
+        <span>Journey map</span>
+        <span>48 tiles walked</span>
+      </div>
+      <canvas id="map" width="352" height="192" aria-label="Top-down smoke-free journey map"></canvas>
+      <div class="journey-legend">Each tile ≈ 1 smoke-free day. Towns unlock at 1 wk, 1 mo, 3 mo, 1 yr.</div>
+    </div>
+    <div class="cards-3">
+      <div class="card"><div class="k">Avoided</div><div class="v">720</div></div>
+      <div class="card"><div class="k">Rank</div><div class="v">Vet</div></div>
+      <div class="card"><div class="k">Wins</div><div class="v">8</div></div>
+    </div>
+    <button type="button" class="btn-sos">SOS — 3 min rescue</button>
+  </div>
+  <nav class="nav">
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+  <script type="module">
+    import { drawMap } from './gbc-draw.js';
+    drawMap(document.getElementById('map'), { days: 48, mood: 'happy' });
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>GBC Journey — SOS dialog</title>
+  <link rel="stylesheet" href="gbc-journey.css" />
+</head>
+<body>
+  <div class="shell sos-shell">
+    <div class="sos-hdr">
+      <h1 style="font-size:22px;font-weight:700">SOS rescue</h1>
+      <p style="font-size:15px;margin-top:6px">Craving battle · stay with your Sproutling</p>
+    </div>
+    <div class="sos-arena">
+      <canvas id="map" style="width:100%;height:100%;image-rendering:pixelated" width="352" height="160"></canvas>
+    </div>
+    <button type="button" class="btn-sos" style="margin-top:16px">Engage breathing drill</button>
+  </div>
+  <div class="rpg-dialog" role="dialog">
+    <div class="name">Sproutling</div>
+    <p class="text">I'm right here! Cravings are like wild patches—walk through, don't stop. Breathe 4-4-6 with me. You saved $432 and 720 cigs on this road. You can beat this wave.<span class="caret"></span></p>
+  </div>
+  <script type="module">
+    import { drawMap } from './gbc-draw.js';
+    const c = document.getElementById('map');
+    drawMap(c, { days: 48, mood: 'sad', showCompanion: true, companionStage: 'teen' });
+  </script>
+</body>
+</html>

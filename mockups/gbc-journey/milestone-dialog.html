@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412, initial-scale=1" />
+  <title>GBC Journey — Milestone dialog</title>
+  <link rel="stylesheet" href="gbc-journey.css" />
+</head>
+<body>
+  <div class="shell">
+    <div class="hud">
+      <div class="cell"><div class="l">Days</div><div class="v">48</div></div>
+      <div class="cell"><div class="l">Badges</div><div class="v">8/16</div></div>
+      <div class="cell"><div class="l">Saved</div><div class="v">$432</div></div>
+      <div class="cell"><div class="l">Level</div><div class="v">9</div></div>
+    </div>
+    <div class="journey-wrap" style="margin-top:24px">
+      <div class="cap"><span>Monthton reached!</span><span>Day 30+</span></div>
+      <canvas id="map" width="352" height="192"></canvas>
+    </div>
+  </div>
+  <div class="rpg-dialog" role="dialog" aria-label="Milestone message">
+    <div class="name">Guide · Nurse Eli</div>
+    <p class="text">Welcome to Monthton! You've walked a full month without smoke. Your Sproutling grew stronger and coughing should be easing. Rest at the inn, then keep east toward Quarterport.<span class="caret"></span></p>
+  </div>
+  <nav class="nav">
+    <a href="#" class="on">Home</a><a href="#">Rank</a><a href="#">Medals</a><a href="#">More</a>
+  </nav>
+  <script type="module">
+    import { drawMap } from './gbc-draw.js';
+    drawMap(document.getElementById('map'), { days: 48, mood: 'happy' });
+  </script>
+</body>
+</html>

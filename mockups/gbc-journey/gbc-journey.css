@@ -1,0 +1,272 @@
+/* GBC RPG journey mock — original art, Plataformas palette, no third-party IP */
+* { box-sizing: border-box; margin: 0; }
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('../../fonts/PixelifySans-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('../../fonts/PixelifySans-latin-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --sky: #5c94fc;
+  --sky-d: #1f3c8c;
+  --brick: #c84c0c;
+  --gold: #f8b800;
+  --cream: #fff8e8;
+  --grass: #4caf50;
+  --grass-d: #2e7d32;
+  --path: #e8c878;
+  --path-d: #b89558;
+  --water: #38bdf8;
+  --frame: #111;
+}
+
+body {
+  width: 412px;
+  min-height: 952px;
+  margin: 0 auto;
+  font-family: 'Pixelify Sans', system-ui, sans-serif;
+  font-size: 16px;
+  color: #111;
+  background: var(--sky);
+  padding: calc(12px + env(safe-area-inset-top, 0)) 12px 100px;
+  position: relative;
+}
+
+.shell { position: relative; z-index: 1; }
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.hud .cell {
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid #000;
+  border-radius: 8px;
+  padding: 8px 4px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 1px 1px 0 var(--sky-d);
+}
+.hud .l { font-size: 10px; font-weight: 600; text-transform: uppercase; }
+.hud .v { font-size: 14px; font-weight: 700; margin-top: 4px; }
+
+.hero-num {
+  text-align: center;
+  color: #fff;
+  text-shadow: 3px 3px 0 var(--sky-d);
+  margin: 8px 0;
+}
+.hero-num .n { font-size: 64px; font-weight: 700; line-height: 1; }
+.hero-num .s { font-size: 18px; font-weight: 600; margin-top: 6px; }
+
+.journey-wrap {
+  margin: 12px 0;
+  border: 4px solid #000;
+  border-radius: 12px;
+  background: var(--cream);
+  box-shadow: 5px 5px 0 var(--sky-d);
+  overflow: hidden;
+}
+.journey-wrap .cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--gold);
+  border-bottom: 3px solid #000;
+  font-size: 13px;
+  font-weight: 700;
+}
+.journey-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.journey-legend {
+  padding: 8px 12px 10px;
+  font-size: 12px;
+  color: #333;
+  border-top: 2px solid #000;
+  background: #fff;
+}
+
+.cards-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.card {
+  background: var(--cream);
+  border: 3px solid #000;
+  border-radius: 8px;
+  padding: 10px 8px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+}
+.card .k { font-size: 10px; font-weight: 600; color: #7a2b00; text-transform: uppercase; }
+.card .v { font-size: 18px; font-weight: 700; margin-top: 4px; }
+
+.btn-sos {
+  width: 100%;
+  padding: 14px;
+  font: 700 17px 'Pixelify Sans', sans-serif;
+  border: 3px solid #000;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f97316, #ea580c);
+  color: #fff;
+  box-shadow: 4px 4px 0 #000;
+  margin-top: 10px;
+}
+
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 412px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 10px 12px 28px;
+  background: var(--cream);
+  border-top: 3px solid #000;
+}
+.nav a {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #555;
+  text-decoration: none;
+  padding: 10px 0;
+  border-radius: 8px;
+}
+.nav a.on { background: #fff; border: 2px solid #000; color: #111; }
+
+/* RPG dialog */
+.rpg-dialog {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 88px;
+  width: 388px;
+  z-index: 50;
+  background: var(--cream);
+  border: 4px solid #000;
+  border-radius: 4px;
+  box-shadow: 6px 6px 0 var(--sky-d);
+  padding: 12px 14px 14px;
+}
+.rpg-dialog .name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sky-d);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.rpg-dialog .text {
+  font-size: 15px;
+  line-height: 1.45;
+  min-height: 3.2em;
+  color: #111;
+}
+.rpg-dialog .caret {
+  display: inline-block;
+  width: 10px;
+  height: 14px;
+  background: #111;
+  margin-left: 4px;
+  animation: blink 0.8s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.page-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 2px 2px 0 var(--sky-d);
+  margin-bottom: 12px;
+}
+
+.evolution-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.evo-card {
+  background: var(--cream);
+  border: 3px solid #000;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.15);
+}
+.evo-card canvas {
+  image-rendering: pixelated;
+  margin: 0 auto 10px;
+  display: block;
+}
+.evo-card h3 { font-size: 14px; font-weight: 700; color: var(--sky-d); }
+.evo-card p { font-size: 12px; color: #444; margin-top: 6px; }
+
+.badge-case {
+  margin-top: 16px;
+  background: #5c4a32;
+  border: 4px solid #000;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: inset 0 0 0 4px #8b6914;
+}
+.badge-case h3 {
+  color: var(--gold);
+  font-size: 13px;
+  text-align: center;
+  margin-bottom: 10px;
+  text-shadow: 1px 1px 0 #000;
+}
+.badge-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.badge-slot {
+  aspect-ratio: 1;
+  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid #000;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.sos-shell {
+  min-height: 880px;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 120px;
+}
+.sos-hdr {
+  text-align: center;
+  color: #fff;
+  text-shadow: 2px 2px 0 var(--sky-d);
+  margin-bottom: 16px;
+}
+.sos-arena {
+  flex: 1;
+  border: 4px solid #000;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #87ceeb 0%, var(--sky) 65%);
+  min-height: 200px;
+  position: relative;
+}
